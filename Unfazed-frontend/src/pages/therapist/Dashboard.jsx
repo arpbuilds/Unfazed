@@ -73,18 +73,30 @@ const Dashboard = () => {
           <p className="text-xs text-slate-500">Therapist Dashboard</p>
         </div>
         <div className="flex items-center gap-4">
+          <Link
+            to="/dashboard"
+            className="text-sm font-medium text-slate-900 underline"
+          >
+            Profile
+          </Link>
+          <Link
+            to="/schedule"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Schedule
+          </Link>
+          <Link
+            to="/clients"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Clients
+          </Link>
           {therapist?.slug && (
             <Link
               to={`/${therapist.slug}`}
-              className="text-sm font-medium text-slate-700 hover:text-slate-900 underline"
+              className="text-sm font-medium text-slate-600 hover:text-slate-900"
             >
-              View Public Page (/{therapist.slug})
-              <Link
-                to="/schedule"
-                className="text-sm font-medium text-slate-700 hover:text-slate-900 underline"
-              >
-                Schedule
-              </Link>
+              Public Page
             </Link>
           )}
           <button
