@@ -1,9 +1,10 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext';
-import Login from '../pages/auth/Login';
-import Register from '../pages/auth/Register';
-import Dashboard from '../pages/therapist/Dashboard';
-import BookingPage from '../pages/client/BookingPage';
+import { Routes, Route, Navigate } from "react-router-dom";
+import { useAuth } from "../context/AuthContext";
+import Login from "../pages/auth/Login";
+import Register from "../pages/auth/Register";
+import Dashboard from "../pages/therapist/Dashboard";
+import BookingPage from "../pages/client/BookingPage";
+import Schedule from "../pages/therapist/Schedule";
 
 const ProtectedRoute = ({ children }) => {
   const { therapist, loading } = useAuth();
@@ -28,6 +29,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <Dashboard />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/schedule"
+        element={
+          <ProtectedRoute>
+            <Schedule />
           </ProtectedRoute>
         }
       />
