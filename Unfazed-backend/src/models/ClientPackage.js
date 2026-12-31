@@ -1,54 +1,51 @@
 const mongoose = require('mongoose');
 
-const packageSchema = new mongoose.Schema(
+const clientPackageSchema = new mongoose.Schema(
   {
     therapist: {
       type: mongoose.Schema.Types.ObjectId,
       ref: 'Therapist',
       required: true,
     },
-    name: {
-      type: String,
+    client: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Client',
       required: true,
-      trim: true,
     },
-    sessionCount: {
+    package: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Package',
+      required: true,
+    },
+    totalSessions: {
       type: Number,
       required: true,
-      enum: [3, 6, 12],
     },
-    totalPrice: {
+    remainingSessions: {
       type: Number,
       required: true,
       min: 0,
     },
-    perSessionRate: {
+    pricePaid: {
       type: Number,
+      required: true,
       min: 0,
     },
-    validityDays: {
-      type: Number,
-      default: 90,
-      min: 1,
+    purchasedAt: {
+      type: Date,
+      default: Date.now,
     },
-    description: {
+    expiresAt: {
+      type: Date,
+      required: true,
+    },
+    status: {
       type: String,
-      default: '',
-      trim: true,
-    },
-    isActive: {
-      type: Boolean,
-      default: true,
+      enum: ['active', 'exhausted', 'expired'],
+      default: 'active',
     },
   },
   { timestamps: true }
 );
 
-packageSchema.pre('save', function (next) {
-  if (this.totalPrice !== undefined && this.sessionCount) {
-    this.perSessionRate = Math.round((this.totalPrice / this.sessionCount) * 100) / 100;
-  }
-  next();
-});
-
-module.exports = mongoose.model('Package', packageSchema);
+module.exports = mongoose.model('ClientPackage', clientPackageSchema);
