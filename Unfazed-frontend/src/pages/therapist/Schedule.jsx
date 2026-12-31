@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import Layout from "../../components/common/Layout";
 import axiosInstance from "../../api/axiosInstance";
 
 const DAY_NAMES = [
@@ -14,7 +13,6 @@ const DAY_NAMES = [
 ];
 
 const Schedule = () => {
-  const { therapist, logout } = useAuth();
   const [availability, setAvailability] = useState(null);
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -99,232 +97,215 @@ const Schedule = () => {
     }
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center text-slate-500">
-        Loading schedule...
-      </div>
-    );
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
+    <Layout>
+      <div className="max-w-4xl mx-auto space-y-6">
         <div>
-          <h1 className="text-lg font-bold text-slate-900">Unfazed</h1>
-          <p className="text-xs text-slate-500">Schedule & Availability</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link
-            to="/dashboard"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Profile
-          </Link>
-          <Link
-            to="/schedule"
-            className="text-sm font-medium text-slate-900 underline"
-          >
-            Schedule
-          </Link>
-          <Link
-            to="/clients"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Clients
-          </Link>
-          <Link
-            to="/notes"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Notes
-          </Link>
-          <Link
-            to="/analytics"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Analytics
-          </Link>
-          {therapist?.slug && (
-            <Link
-              to={`/${therapist.slug}`}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
-            >
-              Public Page
-            </Link>
-          )}
-          <button
-            onClick={logout}
-            className="text-sm rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-        {/* Weekly Availability */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Weekly Availability
-          </h2>
-          <p className="text-sm text-slate-500 mt-1">
+          <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
+            Schedule &amp; Availability
+          </h1>
+          <p className="text-sm text-[#5C6660] mt-1">
             Control which days and hours clients can book on your public link.
           </p>
+        </div>
 
-          {status.message && (
-            <div
-              className={`mt-4 p-3 rounded-lg text-sm border ${
-                status.type === "success"
-                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                  : "bg-red-50 text-red-700 border-red-200"
-              }`}
-            >
-              {status.message}
-            </div>
-          )}
-
-          {availability && (
-            <form onSubmit={handleSave} className="mt-6 space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-slate-700">
-                    Session Duration (minutes)
-                  </label>
-                  <input
-                    type="number"
-                    min={15}
-                    max={180}
-                    value={availability.slotDurationMinutes}
-                    onChange={(e) =>
-                      setAvailability((prev) => ({
-                        ...prev,
-                        slotDurationMinutes: e.target.value,
-                      }))
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-slate-700">
-                    Buffer Between Sessions (minutes)
-                  </label>
-                  <input
-                    type="number"
-                    min={0}
-                    max={60}
-                    value={availability.bufferMinutes}
-                    onChange={(e) =>
-                      setAvailability((prev) => ({
-                        ...prev,
-                        bufferMinutes: e.target.value,
-                      }))
-                    }
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-                  />
-                </div>
+        {loading ? (
+          <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-12 text-center text-[#5C6660]">
+            <div className="inline-block w-6 h-6 rounded-full border-2 border-[#E5E7E2] border-t-[#1E3A34] animate-spin mb-2" />
+            <p className="text-sm">Loading schedule...</p>
+          </div>
+        ) : (
+          <>
+            {/* Weekly Availability */}
+            <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 sm:p-8">
+              <div className="mb-5">
+                <h2 className="font-serif text-xl font-semibold text-[#1E2421]">
+                  Weekly Availability
+                </h2>
+                <p className="text-sm text-[#5C6660] mt-0.5">
+                  Configure your standard consultation hours and session
+                  cadence.
+                </p>
               </div>
 
-              <div className="space-y-3">
-                {availability.weeklySchedule.map((day) => {
-                  const window = day.slots[0] || {
-                    start: "10:00",
-                    end: "17:00",
-                  };
-                  return (
-                    <div
-                      key={day.dayOfWeek}
-                      className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-slate-200"
-                    >
-                      <label className="flex items-center gap-3 w-36 cursor-pointer">
-                        <input
-                          type="checkbox"
-                          checked={day.enabled}
-                          onChange={() => toggleDay(day.dayOfWeek)}
-                          className="h-4 w-4 accent-slate-900"
-                        />
-                        <span className="text-sm font-medium text-slate-800">
-                          {DAY_NAMES[day.dayOfWeek]}
-                        </span>
-                      </label>
-
-                      {day.enabled ? (
-                        <div className="flex items-center gap-2 text-sm">
-                          <input
-                            type="time"
-                            value={window.start}
-                            onChange={(e) =>
-                              updateWindow(
-                                day.dayOfWeek,
-                                "start",
-                                e.target.value,
-                              )
-                            }
-                            className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                          />
-                          <span className="text-slate-400">to</span>
-                          <input
-                            type="time"
-                            value={window.end}
-                            onChange={(e) =>
-                              updateWindow(day.dayOfWeek, "end", e.target.value)
-                            }
-                            className="rounded-lg border border-slate-300 px-2.5 py-1.5"
-                          />
-                        </div>
-                      ) : (
-                        <span className="text-xs text-slate-400">
-                          Unavailable
-                        </span>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-
-              <button
-                type="submit"
-                disabled={saving}
-                className="rounded-lg bg-slate-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
-              >
-                {saving ? "Saving..." : "Save Availability"}
-              </button>
-            </form>
-          )}
-        </section>
-
-        {/* Booked Sessions */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-slate-900">
-            Upcoming Sessions
-          </h2>
-          {sessions.length === 0 ? (
-            <p className="text-sm text-slate-500 mt-3">
-              No sessions booked yet.
-            </p>
-          ) : (
-            <div className="mt-4 divide-y divide-slate-200">
-              {sessions.map((s) => (
+              {status.message && (
                 <div
-                  key={s._id}
-                  className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                  className={`mb-5 p-3.5 rounded-xl text-sm border ${
+                    status.type === "success"
+                      ? "bg-[#E6F4EE] text-[#176044] border-[#CBE6D9]"
+                      : "bg-[#FDECEC] text-[#9E2A2B] border-[#F5CECE]"
+                  }`}
                 >
-                  <div>
-                    <p className="text-sm font-medium text-slate-900">
-                      {s.clientName}
-                    </p>
-                    <p className="text-xs text-slate-500">{s.clientEmail}</p>
-                  </div>
-                  <div className="text-sm text-slate-700 font-medium">
-                    {s.date} · {s.startTime} – {s.endTime}
-                  </div>
+                  {status.message}
                 </div>
-              ))}
-            </div>
-          )}
-        </section>
-      </main>
-    </div>
+              )}
+
+              {availability && (
+                <form onSubmit={handleSave} className="space-y-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                      <label className="block text-sm font-medium text-[#1E2421] mb-1.5">
+                        Session Duration (minutes)
+                      </label>
+                      <input
+                        type="number"
+                        min={15}
+                        max={180}
+                        value={availability.slotDurationMinutes}
+                        onChange={(e) =>
+                          setAvailability((prev) => ({
+                            ...prev,
+                            slotDurationMinutes: e.target.value,
+                          }))
+                        }
+                        className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-medium text-[#1E2421] mb-1.5">
+                        Buffer Between Sessions (minutes)
+                      </label>
+                      <input
+                        type="number"
+                        min={0}
+                        max={60}
+                        value={availability.bufferMinutes}
+                        onChange={(e) =>
+                          setAvailability((prev) => ({
+                            ...prev,
+                            bufferMinutes: e.target.value,
+                          }))
+                        }
+                        className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="divide-y divide-[#E5E7E2] rounded-2xl border border-[#E5E7E2] overflow-hidden">
+                    {availability.weeklySchedule.map((day) => {
+                      const window = day.slots[0] || {
+                        start: "10:00",
+                        end: "17:00",
+                      };
+                      return (
+                        <div
+                          key={day.dayOfWeek}
+                          className={`flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-4 py-3.5 transition-colors ${
+                            day.enabled ? "bg-white" : "bg-[#F7F7F4]/60"
+                          }`}
+                        >
+                          <label className="flex items-center gap-3 w-40 cursor-pointer">
+                            <input
+                              type="checkbox"
+                              checked={day.enabled}
+                              onChange={() => toggleDay(day.dayOfWeek)}
+                              className="h-4 w-4 rounded accent-[#1E3A34]"
+                            />
+                            <span
+                              className={`text-sm font-medium ${
+                                day.enabled
+                                  ? "text-[#1E2421]"
+                                  : "text-[#5C6660]"
+                              }`}
+                            >
+                              {DAY_NAMES[day.dayOfWeek]}
+                            </span>
+                          </label>
+
+                          {day.enabled ? (
+                            <div className="flex items-center gap-2 text-sm">
+                              <input
+                                type="time"
+                                value={window.start}
+                                onChange={(e) =>
+                                  updateWindow(
+                                    day.dayOfWeek,
+                                    "start",
+                                    e.target.value,
+                                  )
+                                }
+                                className="rounded-xl border border-[#E5E7E2] bg-white px-3 py-1.5 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
+                              />
+                              <span className="text-[#5C6660] text-xs">to</span>
+                              <input
+                                type="time"
+                                value={window.end}
+                                onChange={(e) =>
+                                  updateWindow(
+                                    day.dayOfWeek,
+                                    "end",
+                                    e.target.value,
+                                  )
+                                }
+                                className="rounded-xl border border-[#E5E7E2] bg-white px-3 py-1.5 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
+                              />
+                            </div>
+                          ) : (
+                            <span className="text-xs font-medium text-[#5C6660] bg-[#EFEFEA] px-2.5 py-1 rounded-full self-start sm:self-auto">
+                              Unavailable
+                            </span>
+                          )}
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  <button
+                    type="submit"
+                    disabled={saving}
+                    className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-5 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
+                  >
+                    {saving ? "Saving..." : "Save Availability"}
+                  </button>
+                </form>
+              )}
+            </section>
+
+            {/* Booked Sessions */}
+            <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 sm:p-8">
+              <h2 className="font-serif text-xl font-semibold text-[#1E2421]">
+                Upcoming Sessions
+              </h2>
+              {sessions.length === 0 ? (
+                <div className="mt-4 py-8 text-center rounded-xl bg-[#F7F7F4]/70 border border-dashed border-[#E5E7E2]">
+                  <p className="text-sm font-medium text-[#1E2421]">
+                    No sessions booked yet
+                  </p>
+                  <p className="text-xs text-[#5C6660] mt-1">
+                    Confirmed bookings from your public link will appear here.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-4 divide-y divide-[#E5E7E2]">
+                  {sessions.map((s) => (
+                    <div
+                      key={s._id}
+                      className="py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+                    >
+                      <div className="min-w-0">
+                        <p className="text-sm font-semibold text-[#1E2421] truncate">
+                          {s.clientName}
+                        </p>
+                        <p className="text-xs text-[#5C6660] truncate">
+                          {s.clientEmail}
+                        </p>
+                      </div>
+                      <div className="inline-flex items-center gap-2 text-xs font-medium text-[#176044] bg-[#E6F4EE] px-3 py-1.5 rounded-full self-start sm:self-auto shrink-0">
+                        <span>{s.date}</span>
+                        <span>·</span>
+                        <span>
+                          {s.startTime} – {s.endTime}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </section>
+          </>
+        )}
+      </div>
+    </Layout>
   );
 };
 

@@ -1,17 +1,19 @@
-const Availability = require('../models/Availability');
-const Session = require('../models/Session');
-const Therapist = require('../models/Therapist');
-const Client = require('../models/Client');
+const Availability = require("../models/Availability");
+const Session = require("../models/Session");
+const Therapist = require("../models/Therapist");
+const Client = require("../models/Client");
 
 // Helpers: convert "HH:mm" <-> minutes since midnight
 const toMinutes = (timeStr) => {
-  const [h, m] = timeStr.split(':').map(Number);
+  const [h, m] = timeStr.split(":").map(Number);
   return h * 60 + m;
 };
 
 const toTimeStr = (mins) => {
-  const h = Math.floor(mins / 60).toString().padStart(2, '0');
-  const m = (mins % 60).toString().padStart(2, '0');
+  const h = Math.floor(mins / 60)
+    .toString()
+    .padStart(2, "0");
+  const m = (mins % 60).toString().padStart(2, "0");
   return `${h}:${m}`;
 };
 
@@ -20,9 +22,13 @@ const toTimeStr = (mins) => {
 // @access  Private
 const getMyAvailability = async (req, res, next) => {
   try {
-    let availability = await Availability.findOne({ therapist: req.therapist._id });
+    let availability = await Availability.findOne({
+      therapist: req.therapist._id,
+    });
     if (!availability) {
-      availability = await Availability.create({ therapist: req.therapist._id });
+      availability = await Availability.create({
+        therapist: req.therapist._id,
+      });
     }
     res.status(200).json({ success: true, availability });
   } catch (error) {
@@ -35,7 +41,8 @@ const getMyAvailability = async (req, res, next) => {
 // @access  Private
 const updateMyAvailability = async (req, res, next) => {
   try {
-    const { timezone, slotDurationMinutes, bufferMinutes, weeklySchedule } = req.body;
+    const { timezone, slotDurationMinutes, bufferMinutes, weeklySchedule } =
+      req.body;
 
     const availability = await Availability.findOneAndUpdate(
       { therapist: req.therapist._id },
@@ -45,7 +52,7 @@ const updateMyAvailability = async (req, res, next) => {
         ...(bufferMinutes !== undefined && { bufferMinutes }),
         ...(Array.isArray(weeklySchedule) && { weeklySchedule }),
       },
-      { new: true, upsert: true, runValidators: true }
+      { new: true, upsert: true, runValidators: true },
     );
 
     res.status(200).json({ success: true, availability });
@@ -63,12 +70,19 @@ const getAvailableSlots = async (req, res, next) => {
     const { date } = req.query;
 
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      return res.status(400).json({ success: false, message: 'Valid date query (YYYY-MM-DD) is required' });
+      return res
+        .status(400)
+        .json({
+          success: false,
+          message: "Valid date query (YYYY-MM-DD) is required",
+        });
     }
 
     const therapist = await Therapist.findOne({ slug: slug.toLowerCase() });
     if (!therapist) {
-      return res.status(404).json({ success: false, message: 'Therapist not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Therapist not found" });
     }
 
     let availability = await Availability.findOne({ therapist: therapist._id });
@@ -76,9 +90,11 @@ const getAvailableSlots = async (req, res, next) => {
       availability = await Availability.create({ therapist: therapist._id });
     }
 
-    const [year, month, day] = date.split('-').map(Number);
+    const [year, month, day] = date.split("-").map(Number);
     const dayOfWeek = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-    const dayConfig = availability.weeklySchedule.find((d) => d.dayOfWeek === dayOfWeek);
+    const dayConfig = availability.weeklySchedule.find(
+      (d) => d.dayOfWeek === dayOfWeek,
+    );
 
     if (!dayConfig || !dayConfig.enabled || dayConfig.slots.length === 0) {
       return res.status(200).json({
@@ -93,8 +109,8 @@ const getAvailableSlots = async (req, res, next) => {
     const bookedSessions = await Session.find({
       therapist: therapist._id,
       date,
-      status: 'scheduled',
-    }).select('startTime');
+      status: "scheduled",
+    }).select("startTime");
     const bookedSet = new Set(bookedSessions.map((s) => s.startTime));
 
     const duration = availability.slotDurationMinutes;
@@ -132,29 +148,40 @@ const getAvailableSlots = async (req, res, next) => {
 const bookSession = async (req, res, next) => {
   try {
     const { slug } = req.params;
-    const { clientName, clientEmail, clientPhone, date, startTime, endTime, notes } = req.body;
+    const {
+      clientName,
+      clientEmail,
+      clientPhone,
+      date,
+      startTime,
+      endTime,
+      notes,
+    } = req.body;
 
     if (!clientName || !clientEmail || !date || !startTime || !endTime) {
       return res.status(400).json({
         success: false,
-        message: 'clientName, clientEmail, date, startTime, and endTime are required',
+        message:
+          "clientName, clientEmail, date, startTime, and endTime are required",
       });
     }
 
     const therapist = await Therapist.findOne({ slug: slug.toLowerCase() });
     if (!therapist) {
-      return res.status(404).json({ success: false, message: 'Therapist not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Therapist not found" });
     }
 
     const session = await Session.create({
       therapist: therapist._id,
       clientName,
       clientEmail,
-      clientPhone: clientPhone || '',
+      clientPhone: clientPhone || "",
       date,
       startTime,
       endTime,
-      notes: notes || '',
+      notes: notes || "",
     });
 
     // Automatically add or update the client in the therapist's CRM
@@ -163,13 +190,13 @@ const bookSession = async (req, res, next) => {
       {
         $setOnInsert: {
           name: clientName.trim(),
-          phone: clientPhone || '',
-          source: 'booking_page',
-          status: 'active',
+          phone: clientPhone || "",
+          source: "booking_page",
+          status: "active",
         },
         ...(notes ? { $set: { intakeNotes: notes } } : {}),
       },
-      { upsert: true, new: true }
+      { upsert: true, new: true },
     );
 
     res.status(201).json({ success: true, session });
@@ -177,7 +204,7 @@ const bookSession = async (req, res, next) => {
     if (error.code === 11000) {
       return res.status(409).json({
         success: false,
-        message: 'This slot was just booked. Please pick another time.',
+        message: "This slot was just booked. Please pick another time.",
       });
     }
     next(error);

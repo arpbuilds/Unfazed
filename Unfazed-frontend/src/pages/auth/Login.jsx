@@ -1,80 +1,108 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
 
 const Login = () => {
   const { login } = useAuth();
   const navigate = useNavigate();
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [error, setError] = useState('');
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError('');
+    setError("");
     setSubmitting(true);
     try {
       await login(email, password);
-      navigate('/dashboard');
+      navigate("/dashboard");
     } catch (err) {
-      setError(err.response?.data?.message || 'Login failed. Please try again.');
+      setError(
+        err.response?.data?.message || "Login failed. Please try again.",
+      );
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 bg-slate-50">
-      <div className="w-full max-w-md bg-white rounded-2xl shadow-sm border border-slate-200 p-8">
-        <h1 className="text-2xl font-bold text-slate-900">Welcome back</h1>
-        <p className="text-sm text-slate-500 mt-1">Sign in to your Unfazed dashboard</p>
+    <div className="min-h-screen flex flex-col items-center justify-center px-4 py-12 bg-[#F7F7F4]">
+      <div className="w-full max-w-md">
+        <div className="flex items-center justify-center gap-2.5 mb-7">
+          <span className="w-9 h-9 rounded-xl bg-[#1E3A34] text-white flex items-center justify-center font-serif text-lg font-semibold">
+            U
+          </span>
+          <span className="font-serif text-2xl font-semibold text-[#1E3A34] tracking-tight">
+            Unfazed
+          </span>
+        </div>
 
-        {error && (
-          <div className="mt-4 p-3 rounded-lg bg-red-50 text-red-700 text-sm border border-red-200">
-            {error}
-          </div>
-        )}
+        <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-8">
+          <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
+            Welcome back
+          </h1>
+          <p className="text-sm text-[#5C6660] mt-1.5">
+            Sign in to your private practice workspace.
+          </p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Email</label>
-            <input
-              type="email"
-              required
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-              placeholder="ananya@unfazed.in"
-            />
-          </div>
+          {error && (
+            <div className="mt-5 p-3.5 rounded-xl bg-[#FDECEC] text-[#9E2A2B] text-sm border border-[#F5CECE]">
+              {error}
+            </div>
+          )}
 
-          <div>
-            <label className="block text-sm font-medium text-slate-700">Password</label>
-            <input
-              type="password"
-              required
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
-              placeholder="••••••••"
-            />
-          </div>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <div>
+              <label className="block text-sm font-medium text-[#1E2421] mb-1.5">
+                Email
+              </label>
+              <input
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] placeholder:text-[#5C6660]/60 focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
+                placeholder="ananya@unfazed.in"
+              />
+            </div>
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full rounded-lg bg-slate-900 text-white py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
-          >
-            {submitting ? 'Signing in...' : 'Sign in'}
-          </button>
-        </form>
+            <div>
+              <label className="block text-sm font-medium text-[#1E2421] mb-1.5">
+                Password
+              </label>
+              <input
+                type="password"
+                required
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] placeholder:text-[#5C6660]/60 focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
+                placeholder="••••••••"
+              />
+            </div>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
-          Don&apos;t have an account?{' '}
-          <Link to="/register" className="font-medium text-slate-900 underline">
-            Create one
-          </Link>
+            <button
+              type="submit"
+              disabled={submitting}
+              className="w-full bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2.5 text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer mt-2"
+            >
+              {submitting ? "Signing in..." : "Sign in"}
+            </button>
+          </form>
+
+          <p className="mt-6 pt-5 border-t border-[#E5E7E2] text-center text-sm text-[#5C6660]">
+            Don&apos;t have an account?{" "}
+            <Link
+              to="/register"
+              className="font-medium text-[#1E3A34] hover:text-[#3F6A5A] underline underline-offset-2"
+            >
+              Create one
+            </Link>
+          </p>
+        </div>
+
+        <p className="mt-6 text-center text-xs text-[#5C6660]">
+          Calm, clinical practice management for therapists in India.
         </p>
       </div>
     </div>

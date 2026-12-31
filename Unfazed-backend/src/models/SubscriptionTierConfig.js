@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const subscriptionTierConfigSchema = new mongoose.Schema(
   {
@@ -6,7 +6,7 @@ const subscriptionTierConfigSchema = new mongoose.Schema(
       type: String,
       required: true,
       unique: true,
-      enum: ['free', 'pro', 'studio'],
+      enum: ["free", "pro", "studio"],
       lowercase: true,
     },
     displayName: { type: String, required: true },
@@ -16,12 +16,15 @@ const subscriptionTierConfigSchema = new mongoose.Schema(
     },
     features: {
       structuredNoteTemplates: { type: Boolean, default: false }, // SOAP / DAP
-      advancedAnalytics: { type: Boolean, default: false },       // revenue trends, method breakdown
+      advancedAnalytics: { type: Boolean, default: false }, // revenue trends, method breakdown
       liveChat: { type: Boolean, default: false },
       pdfInvoices: { type: Boolean, default: false },
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-module.exports = mongoose.model('SubscriptionTierConfig', subscriptionTierConfigSchema);
+module.exports = mongoose.model(
+  "SubscriptionTierConfig",
+  subscriptionTierConfigSchema,
+);

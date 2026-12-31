@@ -8,6 +8,7 @@ import Schedule from "../pages/therapist/Schedule";
 import Clients from "../pages/therapist/Clients";
 import Notes from "../pages/therapist/Notes";
 import Payments from "../pages/therapist/Payments";
+import Messages from "../pages/therapist/Messages";
 import Analytics from "../pages/therapist/Analytics";
 import ClientPortal from "../pages/client/ClientPortal";
 
@@ -15,8 +16,9 @@ const ProtectedRoute = ({ children }) => {
   const { therapist, loading } = useAuth();
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center text-slate-600">
-        Loading...
+      <div className="min-h-screen bg-[#F7F7F4] flex flex-col items-center justify-center gap-3 text-[#5C6660]">
+        <div className="w-6 h-6 rounded-full border-2 border-[#E5E7E2] border-t-[#1E3A34] animate-spin" />
+        <p className="text-sm">Loading your practice...</p>
       </div>
     );
   }
@@ -66,6 +68,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <Payments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/messages"
+        element={
+          <ProtectedRoute>
+            <Messages />
           </ProtectedRoute>
         }
       />

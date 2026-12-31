@@ -1,5 +1,5 @@
-const Client = require('../models/Client');
-const Session = require('../models/Session');
+const Client = require("../models/Client");
+const Session = require("../models/Session");
 
 // @desc    List all clients for the authenticated therapist (with optional search/status filter)
 // @route   GET /api/clients?search=&status=
@@ -9,12 +9,12 @@ const getClients = async (req, res, next) => {
     const { search, status } = req.query;
     const filter = { therapist: req.therapist._id };
 
-    if (status && status !== 'all') {
+    if (status && status !== "all") {
       filter.status = status;
     }
 
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(search.trim(), "i");
       filter.$or = [{ name: regex }, { email: regex }, { phone: regex }];
     }
 
@@ -36,7 +36,9 @@ const getClientById = async (req, res, next) => {
     });
 
     if (!client) {
-      return res.status(404).json({ success: false, message: 'Client not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
     }
 
     const sessions = await Session.find({
@@ -55,10 +57,13 @@ const getClientById = async (req, res, next) => {
 // @access  Private
 const createClient = async (req, res, next) => {
   try {
-    const { name, email, phone, status, tags, intakeNotes, emergencyContact } = req.body;
+    const { name, email, phone, status, tags, intakeNotes, emergencyContact } =
+      req.body;
 
     if (!name || !email) {
-      return res.status(400).json({ success: false, message: 'Name and email are required' });
+      return res
+        .status(400)
+        .json({ success: false, message: "Name and email are required" });
     }
 
     const existing = await Client.findOne({
@@ -66,19 +71,24 @@ const createClient = async (req, res, next) => {
       email: email.toLowerCase(),
     });
     if (existing) {
-      return res.status(409).json({ success: false, message: 'Client with this email already exists' });
+      return res
+        .status(409)
+        .json({
+          success: false,
+          message: "Client with this email already exists",
+        });
     }
 
     const client = await Client.create({
       therapist: req.therapist._id,
       name: name.trim(),
       email: email.toLowerCase().trim(),
-      phone: phone || '',
-      status: status || 'active',
-      source: 'manual',
+      phone: phone || "",
+      status: status || "active",
+      source: "manual",
       tags: Array.isArray(tags) ? tags : [],
-      intakeNotes: intakeNotes || '',
-      emergencyContact: emergencyContact || { name: '', phone: '' },
+      intakeNotes: intakeNotes || "",
+      emergencyContact: emergencyContact || { name: "", phone: "" },
     });
 
     res.status(201).json({ success: true, client });
@@ -92,7 +102,8 @@ const createClient = async (req, res, next) => {
 // @access  Private
 const updateClient = async (req, res, next) => {
   try {
-    const { name, phone, status, tags, intakeNotes, emergencyContact } = req.body;
+    const { name, phone, status, tags, intakeNotes, emergencyContact } =
+      req.body;
 
     const client = await Client.findOne({
       _id: req.params.id,
@@ -100,7 +111,9 @@ const updateClient = async (req, res, next) => {
     });
 
     if (!client) {
-      return res.status(404).json({ success: false, message: 'Client not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
     }
 
     if (name !== undefined) client.name = name.trim();
@@ -108,7 +121,8 @@ const updateClient = async (req, res, next) => {
     if (status !== undefined) client.status = status;
     if (Array.isArray(tags)) client.tags = tags;
     if (intakeNotes !== undefined) client.intakeNotes = intakeNotes;
-    if (emergencyContact !== undefined) client.emergencyContact = emergencyContact;
+    if (emergencyContact !== undefined)
+      client.emergencyContact = emergencyContact;
 
     await client.save();
 
@@ -129,10 +143,12 @@ const deleteClient = async (req, res, next) => {
     });
 
     if (!client) {
-      return res.status(404).json({ success: false, message: 'Client not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
     }
 
-    res.status(200).json({ success: true, message: 'Client deleted' });
+    res.status(200).json({ success: true, message: "Client deleted" });
   } catch (error) {
     next(error);
   }

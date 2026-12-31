@@ -1,28 +1,28 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const sessionSchema = new mongoose.Schema(
   {
     therapist: {
       type: mongoose.Schema.Types.ObjectId,
-      ref: 'Therapist',
+      ref: "Therapist",
       required: true,
       index: true,
     },
     clientName: {
       type: String,
-      required: [true, 'Client name is required'],
+      required: [true, "Client name is required"],
       trim: true,
     },
     clientEmail: {
       type: String,
-      required: [true, 'Client email is required'],
+      required: [true, "Client email is required"],
       lowercase: true,
       trim: true,
     },
     clientPhone: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
     date: {
       type: String, // "YYYY-MM-DD"
@@ -39,21 +39,21 @@ const sessionSchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['scheduled', 'completed', 'cancelled'],
-      default: 'scheduled',
+      enum: ["scheduled", "completed", "cancelled"],
+      default: "scheduled",
     },
     notes: {
       type: String,
-      default: '',
+      default: "",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
 // Prevent double-booking the exact same therapist + date + startTime
 sessionSchema.index(
   { therapist: 1, date: 1, startTime: 1 },
-  { unique: true, partialFilterExpression: { status: 'scheduled' } }
+  { unique: true, partialFilterExpression: { status: "scheduled" } },
 );
 
-module.exports = mongoose.model('Session', sessionSchema);
+module.exports = mongoose.model("Session", sessionSchema);

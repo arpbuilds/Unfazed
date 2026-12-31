@@ -1,11 +1,11 @@
-const bcrypt = require('bcryptjs');
-const jwt = require('jsonwebtoken');
-const { validationResult } = require('express-validator');
-const Therapist = require('../models/Therapist');
-const { generateUniqueSlug } = require('../utils/generateSlug');
+const bcrypt = require("bcryptjs");
+const jwt = require("jsonwebtoken");
+const { validationResult } = require("express-validator");
+const Therapist = require("../models/Therapist");
+const { generateUniqueSlug } = require("../utils/generateSlug");
 
 const signToken = (id) =>
-  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: '7d' });
+  jwt.sign({ id }, process.env.JWT_SECRET, { expiresIn: "7d" });
 
 const register = async (req, res, next) => {
   try {
@@ -14,11 +14,14 @@ const register = async (req, res, next) => {
       return res.status(400).json({ success: false, errors: errors.array() });
     }
 
-    const { name, email, password, headline, bio, specializations, languages } = req.body;
+    const { name, email, password, headline, bio, specializations, languages } =
+      req.body;
 
     const existing = await Therapist.findOne({ email: email.toLowerCase() });
     if (existing) {
-      return res.status(409).json({ success: false, message: 'Email already registered' });
+      return res
+        .status(409)
+        .json({ success: false, message: "Email already registered" });
     }
 
     const salt = await bcrypt.genSalt(10);
@@ -30,8 +33,8 @@ const register = async (req, res, next) => {
       email: email.toLowerCase(),
       password_hash,
       slug,
-      headline: headline || '',
-      bio: bio || '',
+      headline: headline || "",
+      bio: bio || "",
       specializations: specializations || [],
       languages: languages || [],
     });
@@ -65,15 +68,21 @@ const login = async (req, res, next) => {
     }
 
     const { email, password } = req.body;
-    const therapist = await Therapist.findOne({ email: email.toLowerCase() }).select('+password_hash');
+    const therapist = await Therapist.findOne({
+      email: email.toLowerCase(),
+    }).select("+password_hash");
 
     if (!therapist) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
     }
 
     const isMatch = await bcrypt.compare(password, therapist.password_hash);
     if (!isMatch) {
-      return res.status(401).json({ success: false, message: 'Invalid email or password' });
+      return res
+        .status(401)
+        .json({ success: false, message: "Invalid email or password" });
     }
 
     const token = signToken(therapist._id);

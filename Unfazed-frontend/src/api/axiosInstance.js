@@ -1,14 +1,14 @@
-import axios from 'axios';
+import axios from "axios";
 
 const axiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api",
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 axiosInstance.interceptors.request.use((config) => {
-  const token = localStorage.getItem('unfazed_token');
+  const token = localStorage.getItem("unfazed_token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }

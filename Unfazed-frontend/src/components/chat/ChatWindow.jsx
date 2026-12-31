@@ -5,7 +5,15 @@ const SOCKET_URL = (
   import.meta.env.VITE_API_BASE_URL || "http://localhost:5000/api"
 ).replace(/\/api\/?$/, "");
 
-const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
+const ChatWindow = ({
+  roomId,
+  senderRole,
+  senderName,
+  title = "Messages",
+  subtitle,
+  heightClass = "h-80",
+  className = "",
+}) => {
   const [messages, setMessages] = useState([]);
   const [text, setText] = useState("");
   const [typingUser, setTypingUser] = useState("");
@@ -15,6 +23,9 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
 
   useEffect(() => {
     if (!roomId) return;
+
+    setMessages([]);
+    setTypingUser("");
 
     const socket = io(SOCKET_URL);
     socketRef.current = socket;
@@ -34,6 +45,7 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
     });
 
     return () => {
+      clearTimeout(typingTimeoutRef.current);
       socket.disconnect();
     };
   }, [roomId]);
@@ -81,19 +93,49 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
-      <div className="px-5 py-3 border-b border-slate-200 flex items-center justify-between">
-        <h3 className="text-sm font-bold text-slate-900">{title}</h3>
-        <span className="text-[11px] font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
+    <div
+      className={`rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] overflow-hidden flex flex-col ${className}`}
+    >
+      <div className="px-5 py-3.5 border-b border-[#E5E7E2] flex items-center justify-between gap-3 bg-white">
+        <div className="min-w-0">
+          <h3 className="text-sm font-semibold text-[#1E2421] truncate">
+            {title}
+          </h3>
+          {subtitle && (
+            <p className="text-xs text-[#5C6660] truncate mt-0.5">{subtitle}</p>
+          )}
+        </div>
+        <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-[#176044] bg-[#E6F4EE] px-2.5 py-1 rounded-full shrink-0">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#176044]" />
           Live
         </span>
       </div>
 
-      <div className="p-4 space-y-3 h-72 overflow-y-auto bg-slate-50">
+      <div
+        className={`p-4 sm:p-5 space-y-3 overflow-y-auto bg-[#F7F7F4]/70 unfazed-scroll flex-1 ${heightClass}`}
+      >
         {messages.length === 0 ? (
-          <p className="text-xs text-slate-500 text-center mt-10">
-            No messages yet. Say hello!
-          </p>
+          <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-center px-4">
+            <div className="w-10 h-10 rounded-full bg-[#EBF1EE] text-[#1E3A34] flex items-center justify-center mb-2.5">
+              <svg
+                className="w-5 h-5"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.75"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+              </svg>
+            </div>
+            <p className="text-sm font-medium text-[#1E2421]">
+              No messages yet
+            </p>
+            <p className="text-xs text-[#5C6660] mt-0.5">
+              Start a calm, secure conversation below.
+            </p>
+          </div>
         ) : (
           messages.map((m) => {
             const isMine = m.senderRole === senderRole;
@@ -102,14 +144,14 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
                 key={m.id}
                 className={`flex flex-col ${isMine ? "items-end" : "items-start"}`}
               >
-                <span className="text-[10px] text-slate-500 mb-0.5 px-1">
+                <span className="text-[11px] text-[#5C6660] mb-1 px-1">
                   {m.senderName}
                 </span>
                 <div
-                  className={`max-w-[75%] rounded-2xl px-3.5 py-2 text-sm ${
+                  className={`max-w-[78%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed break-words ${
                     isMine
-                      ? "bg-slate-900 text-white rounded-br-sm"
-                      : "bg-white text-slate-800 border border-slate-200 rounded-bl-sm"
+                      ? "bg-[#1E3A34] text-white rounded-br-sm"
+                      : "bg-white text-[#1E2421] border border-[#E5E7E2] rounded-bl-sm shadow-[0_1px_2px_rgba(30,36,33,0.03)]"
                   }`}
                 >
                   {m.text}
@@ -119,7 +161,7 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
           })
         )}
         {typingUser && (
-          <p className="text-[11px] italic text-slate-500">
+          <p className="text-xs italic text-[#5C6660] px-1">
             {typingUser} is typing...
           </p>
         )}
@@ -128,18 +170,18 @@ const ChatWindow = ({ roomId, senderRole, senderName, title = "Messages" }) => {
 
       <form
         onSubmit={handleSend}
-        className="p-3 border-t border-slate-200 flex gap-2 bg-white"
+        className="p-3.5 border-t border-[#E5E7E2] flex gap-2 bg-white"
       >
         <input
           type="text"
           value={text}
           onChange={handleInputChange}
           placeholder="Type a message..."
-          className="flex-1 rounded-lg border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+          className="flex-1 rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] placeholder:text-[#5C6660]/70 focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
         />
         <button
           type="submit"
-          className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 cursor-pointer"
+          className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer shrink-0"
         >
           Send
         </button>

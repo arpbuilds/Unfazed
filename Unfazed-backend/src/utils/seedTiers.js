@@ -1,11 +1,11 @@
-require('dotenv').config();
-const mongoose = require('mongoose');
-const SubscriptionTierConfig = require('../models/SubscriptionTierConfig');
+require("dotenv").config();
+const mongoose = require("mongoose");
+const SubscriptionTierConfig = require("../models/SubscriptionTierConfig");
 
 const TIERS = [
   {
-    tier: 'free',
-    displayName: 'Starter (Free)',
+    tier: "free",
+    displayName: "Starter (Free)",
     monthlyPriceINR: 0,
     caps: { maxActiveClients: 5 },
     features: {
@@ -16,8 +16,8 @@ const TIERS = [
     },
   },
   {
-    tier: 'pro',
-    displayName: 'Pro',
+    tier: "pro",
+    displayName: "Pro",
     monthlyPriceINR: 999,
     caps: { maxActiveClients: 50 },
     features: {
@@ -28,8 +28,8 @@ const TIERS = [
     },
   },
   {
-    tier: 'studio',
-    displayName: 'Studio',
+    tier: "studio",
+    displayName: "Studio",
     monthlyPriceINR: 2499,
     caps: { maxActiveClients: -1 },
     features: {
@@ -44,8 +44,11 @@ const TIERS = [
 (async () => {
   await mongoose.connect(process.env.MONGO_URI);
   for (const t of TIERS) {
-    await SubscriptionTierConfig.findOneAndUpdate({ tier: t.tier }, t, { upsert: true, new: true });
+    await SubscriptionTierConfig.findOneAndUpdate({ tier: t.tier }, t, {
+      upsert: true,
+      new: true,
+    });
   }
-  console.log('Seeded SubscriptionTierConfig tiers successfully.');
+  console.log("Seeded SubscriptionTierConfig tiers successfully.");
   await mongoose.disconnect();
 })();

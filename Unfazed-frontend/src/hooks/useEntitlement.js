@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
-import axiosInstance from '../api/axiosInstance';
+import { useEffect, useState } from "react";
+import axiosInstance from "../api/axiosInstance";
 
 const useEntitlement = () => {
-  const [tier, setTier] = useState('free');
+  const [tier, setTier] = useState("free");
   const [config, setConfig] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -10,9 +10,9 @@ const useEntitlement = () => {
     let mounted = true;
     const loadEntitlements = async () => {
       try {
-        const { data } = await axiosInstance.get('/therapists/entitlements');
+        const { data } = await axiosInstance.get("/therapists/entitlements");
         if (mounted) {
-          setTier(data.tier || 'free');
+          setTier(data.tier || "free");
           setConfig(data.config || null);
         }
       } catch {

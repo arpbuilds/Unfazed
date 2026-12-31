@@ -1,13 +1,12 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import Layout from "../../components/common/Layout";
 import axiosInstance from "../../api/axiosInstance";
 
 const STATUS_STYLES = {
-  lead: "bg-amber-50 text-amber-700 border-amber-200",
-  active: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  paused: "bg-slate-100 text-slate-600 border-slate-200",
-  archived: "bg-red-50 text-red-600 border-red-200",
+  lead: "bg-[#FDF3E3] text-[#9A5B13]",
+  active: "bg-[#E6F4EE] text-[#176044]",
+  paused: "bg-[#EFEFEA] text-[#5C6660]",
+  archived: "bg-[#FDECEC] text-[#9E2A2B]",
 };
 
 const EMPTY_FORM = {
@@ -20,7 +19,6 @@ const EMPTY_FORM = {
 };
 
 const Clients = () => {
-  const { therapist, logout } = useAuth();
   const [clients, setClients] = useState([]);
   const [search, setSearch] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -149,65 +147,20 @@ const Clients = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Unfazed</h1>
-          <p className="text-xs text-slate-500">Client CRM</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link
-            to="/dashboard"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Profile
-          </Link>
-          <Link
-            to="/schedule"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Schedule
-          </Link>
-          <Link
-            to="/clients"
-            className="text-sm font-medium text-slate-900 underline"
-          >
-            Clients
-          </Link>
-          <Link
-            to="/analytics"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Analytics
-          </Link>
-          {therapist?.slug && (
-            <Link
-              to={`/${therapist.slug}`}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
-            >
-              Public Page
-            </Link>
-          )}
-          <button
-            onClick={logout}
-            className="text-sm rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <Layout>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Clients</h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
+              Clients
+            </h1>
+            <p className="text-sm text-[#5C6660] mt-1">
               Clients who book via your link are added here automatically.
             </p>
           </div>
           <button
             onClick={openAddModal}
-            className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 cursor-pointer self-start"
+            className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer self-start"
           >
             + Add Client
           </button>
@@ -221,11 +174,11 @@ const Clients = () => {
               placeholder="Search by name, email, or phone..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-slate-900"
+              className="flex-1 rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] placeholder:text-[#5C6660]/70 focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none transition-colors"
             />
             <button
               type="submit"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+              className="border border-[#E5E7E2] bg-white hover:bg-[#F7F7F4] text-[#1E2421] rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
             >
               Search
             </button>
@@ -234,7 +187,7 @@ const Clients = () => {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700"
+            className="rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
           >
             <option value="all">All statuses</option>
             <option value="lead">Lead</option>
@@ -246,10 +199,10 @@ const Clients = () => {
 
         {feedback.message && !modalOpen && (
           <div
-            className={`p-3 rounded-lg text-sm border ${
+            className={`p-3.5 rounded-xl text-sm border ${
               feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-red-50 text-red-700 border-red-200"
+                ? "bg-[#E6F4EE] text-[#176044] border-[#CBE6D9]"
+                : "bg-[#FDECEC] text-[#9E2A2B] border-[#F5CECE]"
             }`}
           >
             {feedback.message}
@@ -258,80 +211,112 @@ const Clients = () => {
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           {/* Client List */}
-          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div className="lg:col-span-2 rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] overflow-hidden">
             {loading ? (
-              <p className="p-6 text-sm text-slate-500">Loading clients...</p>
+              <div className="p-10 text-center text-[#5C6660]">
+                <div className="inline-block w-5 h-5 rounded-full border-2 border-[#E5E7E2] border-t-[#1E3A34] animate-spin mb-2" />
+                <p className="text-sm">Loading clients...</p>
+              </div>
             ) : clients.length === 0 ? (
-              <p className="p-6 text-sm text-slate-500">No clients found.</p>
+              <div className="p-10 text-center">
+                <p className="text-sm font-semibold text-[#1E2421]">
+                  No clients found
+                </p>
+                <p className="text-xs text-[#5C6660] mt-1">
+                  Try adjusting your filter or add a new client record.
+                </p>
+              </div>
             ) : (
-              <div className="divide-y divide-slate-200">
-                {clients.map((c) => (
-                  <div
-                    key={c._id}
-                    onClick={() => openClientDetail(c._id)}
-                    className={`p-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 ${
-                      selectedClient?._id === c._id ? "bg-slate-50" : ""
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">
-                        {c.name}
-                      </p>
-                      <p className="text-xs text-slate-500 truncate">
-                        {c.email}
-                      </p>
-                      {c.tags?.length > 0 && (
-                        <div className="flex flex-wrap gap-1 mt-1.5">
-                          {c.tags.map((t) => (
-                            <span
-                              key={t}
-                              className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[11px]"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <span
-                      className={`px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize shrink-0 ${
-                        STATUS_STYLES[c.status] || STATUS_STYLES.active
+              <div className="divide-y divide-[#E5E7E2]">
+                {clients.map((c) => {
+                  const isSelected = selectedClient?._id === c._id;
+                  return (
+                    <div
+                      key={c._id}
+                      onClick={() => openClientDetail(c._id)}
+                      className={`p-4 sm:px-5 flex items-center justify-between gap-4 cursor-pointer transition-colors ${
+                        isSelected ? "bg-[#EBF1EE]" : "hover:bg-[#F7F7F4]/80"
                       }`}
                     >
-                      {c.status}
-                    </span>
-                  </div>
-                ))}
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div
+                          className={`w-9 h-9 rounded-full flex items-center justify-center text-xs font-semibold shrink-0 ${
+                            isSelected
+                              ? "bg-[#1E3A34] text-white"
+                              : "bg-[#EFEFEA] text-[#1E3A34]"
+                          }`}
+                        >
+                          {c.name?.charAt(0)?.toUpperCase() || "C"}
+                        </div>
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold text-[#1E2421] truncate">
+                            {c.name}
+                          </p>
+                          <p className="text-xs text-[#5C6660] truncate">
+                            {c.email}
+                          </p>
+                          {c.tags?.length > 0 && (
+                            <div className="flex flex-wrap gap-1 mt-1.5">
+                              {c.tags.map((t) => (
+                                <span
+                                  key={t}
+                                  className="px-2 py-0.5 rounded-full bg-[#F7F7F4] border border-[#E5E7E2] text-[#5C6660] text-[11px]"
+                                >
+                                  {t}
+                                </span>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      </div>
+                      <span
+                        className={`px-2.5 py-0.5 rounded-full text-xs font-medium capitalize shrink-0 ${
+                          STATUS_STYLES[c.status] || STATUS_STYLES.active
+                        }`}
+                      >
+                        {c.status}
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </div>
 
           {/* Client Detail & Session History */}
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 h-fit">
+          <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 h-fit">
             {detailLoading ? (
-              <p className="text-sm text-slate-500">Loading details...</p>
+              <div className="py-8 text-center text-[#5C6660]">
+                <div className="inline-block w-5 h-5 rounded-full border-2 border-[#E5E7E2] border-t-[#1E3A34] animate-spin mb-2" />
+                <p className="text-sm">Loading details...</p>
+              </div>
             ) : !selectedClient ? (
-              <p className="text-sm text-slate-500">
-                Select a client to view intake notes and session history.
-              </p>
+              <div className="py-8 text-center">
+                <p className="text-sm font-medium text-[#1E2421]">
+                  No client selected
+                </p>
+                <p className="text-xs text-[#5C6660] mt-1 leading-relaxed">
+                  Select a client to view intake notes and session history.
+                </p>
+              </div>
             ) : (
-              <div className="space-y-4">
+              <div className="space-y-5">
                 <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="text-lg font-bold text-slate-900">
+                  <div className="min-w-0">
+                    <h3 className="font-serif text-xl font-semibold text-[#1E2421] truncate">
                       {selectedClient.name}
                     </h3>
-                    <p className="text-xs text-slate-500">
+                    <p className="text-xs text-[#5C6660] truncate mt-0.5">
                       {selectedClient.email}
                     </p>
                     {selectedClient.phone && (
-                      <p className="text-xs text-slate-500">
+                      <p className="text-xs text-[#5C6660] mt-0.5">
                         {selectedClient.phone}
                       </p>
                     )}
                   </div>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-xs font-medium border capitalize ${
+                    className={`px-2.5 py-0.5 rounded-full text-xs font-medium capitalize shrink-0 ${
                       STATUS_STYLES[selectedClient.status] ||
                       STATUS_STYLES.active
                     }`}
@@ -341,20 +326,20 @@ const Clients = () => {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
+                  <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
                     Intake Notes
                   </p>
-                  <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">
+                  <p className="text-sm text-[#1E2421] mt-1.5 whitespace-pre-wrap leading-relaxed">
                     {selectedClient.intakeNotes || "No notes added yet."}
                   </p>
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase">
+                  <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
                     Sessions ({clientSessions.length})
                   </p>
                   {clientSessions.length === 0 ? (
-                    <p className="text-xs text-slate-500 mt-1">
+                    <p className="text-xs text-[#5C6660] mt-1.5">
                       No sessions recorded yet.
                     </p>
                   ) : (
@@ -362,12 +347,12 @@ const Clients = () => {
                       {clientSessions.map((s) => (
                         <li
                           key={s._id}
-                          className="text-xs p-2 rounded-lg bg-slate-50 border border-slate-200 flex justify-between"
+                          className="text-xs px-3 py-2 rounded-xl bg-[#F7F7F4] border border-[#E5E7E2] flex justify-between items-center"
                         >
-                          <span className="font-medium text-slate-800">
+                          <span className="font-medium text-[#1E2421]">
                             {s.date}
                           </span>
-                          <span className="text-slate-600">
+                          <span className="text-[#5C6660]">
                             {s.startTime} – {s.endTime}
                           </span>
                         </li>
@@ -376,16 +361,16 @@ const Clients = () => {
                   )}
                 </div>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-200">
+                <div className="flex gap-2 pt-3 border-t border-[#E5E7E2]">
                   <button
                     onClick={() => openEditModal(selectedClient)}
-                    className="flex-1 rounded-lg border border-slate-300 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-100 cursor-pointer"
+                    className="flex-1 border border-[#E5E7E2] bg-white hover:bg-[#F7F7F4] text-[#1E2421] rounded-xl px-4 py-2 text-xs font-medium transition-colors cursor-pointer"
                   >
                     Edit
                   </button>
                   <button
                     onClick={() => handleDelete(selectedClient._id)}
-                    className="flex-1 rounded-lg border border-red-200 py-1.5 text-xs font-medium text-red-600 hover:bg-red-50 cursor-pointer"
+                    className="flex-1 rounded-xl border border-[#F5CECE] bg-[#FDECEC]/60 hover:bg-[#FDECEC] py-2 text-xs font-medium text-[#9E2A2B] transition-colors cursor-pointer"
                   >
                     Delete
                   </button>
@@ -394,18 +379,18 @@ const Clients = () => {
             )}
           </div>
         </div>
-      </main>
+      </div>
 
       {/* Add / Edit Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
-            <h3 className="text-lg font-bold text-slate-900">
+        <div className="fixed inset-0 bg-[#1E2421]/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl border border-[#E5E7E2] shadow-xl w-full max-w-md p-6">
+            <h3 className="font-serif text-xl font-semibold text-[#1E2421]">
               {editingClient ? "Edit Client" : "Add Client"}
             </h3>
 
             {feedback.message && (
-              <div className="mt-3 p-2.5 rounded-lg text-xs bg-red-50 text-red-700 border border-red-200">
+              <div className="mt-3 p-3 rounded-xl text-xs bg-[#FDECEC] text-[#9E2A2B] border border-[#F5CECE]">
                 {feedback.message}
               </div>
             )}
@@ -419,7 +404,7 @@ const Clients = () => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, name: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
               />
               <input
                 type="email"
@@ -430,7 +415,7 @@ const Clients = () => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, email: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none disabled:bg-[#F7F7F4] disabled:text-[#5C6660]"
               />
               <input
                 type="tel"
@@ -439,14 +424,14 @@ const Clients = () => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, phone: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
               />
               <select
                 value={form.status}
                 onChange={(e) =>
                   setForm((p) => ({ ...p, status: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
               >
                 <option value="lead">Lead</option>
                 <option value="active">Active</option>
@@ -460,7 +445,7 @@ const Clients = () => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, tags: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
               />
               <textarea
                 rows={3}
@@ -469,20 +454,20 @@ const Clients = () => {
                 onChange={(e) =>
                   setForm((p) => ({ ...p, intakeNotes: e.target.value }))
                 }
-                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
               />
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="border border-[#E5E7E2] bg-white hover:bg-[#F7F7F4] text-[#1E2421] rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                  className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Saving..." : "Save"}
                 </button>
@@ -491,7 +476,7 @@ const Clients = () => {
           </div>
         </div>
       )}
-    </div>
+    </Layout>
   );
 };
 

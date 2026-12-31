@@ -1,14 +1,13 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
-import { useAuth } from "../../context/AuthContext";
+import Layout from "../../components/common/Layout";
 import axiosInstance from "../../api/axiosInstance";
 import CheckoutModal from "../../components/payments/CheckoutModal";
 
 const STATUS_STYLES = {
-  paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  pending: "bg-amber-50 text-amber-700 border-amber-200",
-  failed: "bg-red-50 text-red-700 border-red-200",
-  refunded: "bg-slate-100 text-slate-600 border-slate-200",
+  paid: "bg-[#E6F4EE] text-[#176044]",
+  pending: "bg-[#FDF3E3] text-[#9A5B13]",
+  failed: "bg-[#FDECEC] text-[#9E2A2B]",
+  refunded: "bg-[#FDECEC] text-[#9E2A2B]",
 };
 
 const EMPTY_FORM = {
@@ -27,8 +26,7 @@ const formatINR = (amount) =>
     maximumFractionDigits: 0,
   }).format(amount || 0);
 
-const Payment = () => {
-  const { therapist, logout } = useAuth();
+const Payments = () => {
   const [payments, setPayments] = useState([]);
   const [clients, setClients] = useState([]);
   const [summary, setSummary] = useState({
@@ -159,71 +157,14 @@ const Payment = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
-      <header className="bg-white border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-        <div>
-          <h1 className="text-lg font-bold text-slate-900">Unfazed</h1>
-          <p className="text-xs text-slate-500">Payments & Billing</p>
-        </div>
-        <div className="flex items-center gap-4">
-          <Link
-            to="/dashboard"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Profile
-          </Link>
-          <Link
-            to="/schedule"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Schedule
-          </Link>
-          <Link
-            to="/clients"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Clients
-          </Link>
-          <Link
-            to="/notes"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Notes
-          </Link>
-          <Link
-            to="/payments"
-            className="text-sm font-medium text-slate-900 underline"
-          >
-            Payments
-          </Link>
-          <Link
-            to="/analytics"
-            className="text-sm font-medium text-slate-600 hover:text-slate-900"
-          >
-            Analytics
-          </Link>
-          {therapist?.slug && (
-            <Link
-              to={`/${therapist.slug}`}
-              className="text-sm font-medium text-slate-600 hover:text-slate-900"
-            >
-              Public Page
-            </Link>
-          )}
-          <button
-            onClick={logout}
-            className="text-sm rounded-lg border border-slate-300 px-3 py-1.5 text-slate-700 hover:bg-slate-100 cursor-pointer"
-          >
-            Logout
-          </button>
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 py-8 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <Layout>
+      <div className="space-y-6">
+        <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
           <div>
-            <h2 className="text-2xl font-bold text-slate-900">Payments</h2>
-            <p className="text-sm text-slate-500 mt-0.5">
+            <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
+              Payments
+            </h1>
+            <p className="text-sm text-[#5C6660] mt-1">
               Track session invoices, pending dues, and collected revenue.
             </p>
           </div>
@@ -232,7 +173,7 @@ const Payment = () => {
               setFeedback({ type: "", message: "" });
               setModalOpen(true);
             }}
-            className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 cursor-pointer self-start"
+            className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer self-start"
           >
             + New Invoice
           </button>
@@ -240,45 +181,45 @@ const Payment = () => {
 
         {/* Summary KPI Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p className="text-xs font-semibold text-slate-500 uppercase">
+          <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
+            <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
               Total Collected
             </p>
-            <p className="text-2xl font-bold text-emerald-700 mt-1">
+            <p className="text-2xl font-semibold text-[#176044] mt-1.5 tracking-tight">
               {formatINR(summary.totalCollected)}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-[#5C6660] mt-1">
               {summary.paidCount} paid invoice(s)
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p className="text-xs font-semibold text-slate-500 uppercase">
+          <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
+            <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
               Pending Dues
             </p>
-            <p className="text-2xl font-bold text-amber-600 mt-1">
+            <p className="text-2xl font-semibold text-[#9A5B13] mt-1.5 tracking-tight">
               {formatINR(summary.totalPending)}
             </p>
-            <p className="text-xs text-slate-500 mt-1">
+            <p className="text-xs text-[#5C6660] mt-1">
               {summary.pendingCount} pending invoice(s)
             </p>
           </div>
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
-            <p className="text-xs font-semibold text-slate-500 uppercase">
+          <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
+            <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
               Refunded
             </p>
-            <p className="text-2xl font-bold text-slate-700 mt-1">
+            <p className="text-2xl font-semibold text-[#1E2421] mt-1.5 tracking-tight">
               {formatINR(summary.totalRefunded)}
             </p>
-            <p className="text-xs text-slate-500 mt-1">Lifetime refunds</p>
+            <p className="text-xs text-[#5C6660] mt-1">Lifetime refunds</p>
           </div>
         </section>
 
         {feedback.message && !modalOpen && (
           <div
-            className={`p-3 rounded-lg text-sm border ${
+            className={`p-3.5 rounded-xl text-sm border ${
               feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
-                : "bg-red-50 text-red-700 border-red-200"
+                ? "bg-[#E6F4EE] text-[#176044] border-[#CBE6D9]"
+                : "bg-[#FDECEC] text-[#9E2A2B] border-[#F5CECE]"
             }`}
           >
             {feedback.message}
@@ -286,15 +227,15 @@ const Payment = () => {
         )}
 
         {/* Filter & Table */}
-        <section className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-          <div className="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-4">
-            <h3 className="text-sm font-semibold text-slate-900">
+        <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E7E2] flex items-center justify-between gap-4">
+            <h2 className="font-serif text-lg font-semibold text-[#1E2421]">
               Recent Invoices
-            </h3>
+            </h2>
             <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
-              className="rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700"
+              className="rounded-xl border border-[#E5E7E2] bg-white px-3 py-1.5 text-xs text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
             >
               <option value="all">All statuses</option>
               <option value="pending">Pending</option>
@@ -305,70 +246,81 @@ const Payment = () => {
           </div>
 
           {loading ? (
-            <p className="p-6 text-sm text-slate-500">Loading payments...</p>
+            <div className="p-10 text-center text-[#5C6660]">
+              <div className="inline-block w-5 h-5 rounded-full border-2 border-[#E5E7E2] border-t-[#1E3A34] animate-spin mb-2" />
+              <p className="text-sm">Loading payments...</p>
+            </div>
           ) : payments.length === 0 ? (
-            <p className="p-6 text-sm text-slate-500">
-              No payment records yet.
-            </p>
+            <div className="p-10 text-center">
+              <p className="text-sm font-semibold text-[#1E2421]">
+                No payment records yet
+              </p>
+              <p className="text-xs text-[#5C6660] mt-1">
+                Create an invoice to start tracking session billing.
+              </p>
+            </div>
           ) : (
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto unfazed-scroll">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="bg-slate-50 border-b border-slate-200 text-xs font-semibold text-slate-500 uppercase">
-                    <th className="py-3 px-5">Client</th>
-                    <th className="py-3 px-5">Description</th>
-                    <th className="py-3 px-5">Method</th>
-                    <th className="py-3 px-5">Amount</th>
-                    <th className="py-3 px-5">Status</th>
-                    <th className="py-3 px-5 text-right">Actions</th>
+                  <tr className="bg-[#F7F7F4]/80 border-b border-[#E5E7E2] text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
+                    <th className="py-3.5 px-5">Client</th>
+                    <th className="py-3.5 px-5">Description</th>
+                    <th className="py-3.5 px-5">Method</th>
+                    <th className="py-3.5 px-5">Amount</th>
+                    <th className="py-3.5 px-5">Status</th>
+                    <th className="py-3.5 px-5 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200 text-sm">
+                <tbody className="divide-y divide-[#E5E7E2] text-sm">
                   {payments.map((p) => (
-                    <tr key={p._id} className="hover:bg-slate-50">
-                      <td className="py-3.5 px-5">
-                        <p className="font-medium text-slate-900">
+                    <tr
+                      key={p._id}
+                      className="hover:bg-[#F7F7F4]/60 transition-colors"
+                    >
+                      <td className="py-4 px-5">
+                        <p className="font-medium text-[#1E2421]">
                           {p.client?.name || "Unknown"}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-[#5C6660]">
                           {p.client?.email}
                         </p>
                       </td>
-                      <td className="py-3.5 px-5 text-slate-700">
+                      <td className="py-4 px-5 text-[#1E2421]">
                         <p>{p.description}</p>
                         {p.gatewayTransactionId && (
-                          <p className="text-[11px] text-slate-400">
+                          <p className="text-[11px] text-[#5C6660] mt-0.5">
                             Txn: {p.gatewayTransactionId}
                           </p>
                         )}
                       </td>
-                      <td className="py-3.5 px-5 text-slate-600 uppercase text-xs">
+                      <td className="py-4 px-5 text-[#5C6660] uppercase text-xs font-medium">
                         {p.method}
                       </td>
-                      <td className="py-3.5 px-5 font-semibold text-slate-900">
+                      <td className="py-4 px-5 font-semibold text-[#1E2421] whitespace-nowrap">
                         {formatINR(p.amount)}
                       </td>
-                      <td className="py-3.5 px-5">
+                      <td className="py-4 px-5">
                         <span
-                          className={`px-2.5 py-0.5 rounded-full text-xs font-medium border capitalize ${
+                          className={`px-2.5 py-0.5 rounded-full text-xs font-medium capitalize ${
                             STATUS_STYLES[p.status] || STATUS_STYLES.pending
                           }`}
                         >
                           {p.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
+                      <td className="py-4 px-5 text-right space-x-3 whitespace-nowrap">
                         {p.status === "pending" && (
                           <>
                             <button
                               onClick={() => setCheckoutPayment(p)}
-                              className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                              className="text-xs font-semibold text-[#176044] hover:underline cursor-pointer"
                             >
                               Pay (Test)
                             </button>
                             <button
                               onClick={() => handleMarkPaid(p._id)}
-                              className="text-xs font-medium text-slate-600 hover:underline cursor-pointer"
+                              className="text-xs font-medium text-[#5C6660] hover:text-[#1E2421] hover:underline cursor-pointer"
                             >
                               Mark Paid
                             </button>
@@ -376,13 +328,13 @@ const Payment = () => {
                         )}
                         <button
                           onClick={() => handleDownloadInvoice(p._id)}
-                          className="text-xs font-medium text-slate-700 hover:underline cursor-pointer"
+                          className="text-xs font-medium text-[#1E3A34] hover:underline cursor-pointer"
                         >
                           Invoice PDF
                         </button>
                         <button
                           onClick={() => handleDelete(p._id)}
-                          className="text-xs font-medium text-red-600 hover:underline cursor-pointer"
+                          className="text-xs font-medium text-[#9E2A2B] hover:underline cursor-pointer"
                         >
                           Delete
                         </button>
@@ -394,23 +346,25 @@ const Payment = () => {
             </div>
           )}
         </section>
-      </main>
+      </div>
 
       {/* New Invoice Modal */}
       {modalOpen && (
-        <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
-          <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
-            <h3 className="text-lg font-bold text-slate-900">Create Invoice</h3>
+        <div className="fixed inset-0 bg-[#1E2421]/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
+          <div className="bg-white rounded-2xl border border-[#E5E7E2] shadow-xl w-full max-w-md p-6">
+            <h3 className="font-serif text-xl font-semibold text-[#1E2421]">
+              Create Invoice
+            </h3>
 
             {feedback.message && (
-              <div className="mt-3 p-2.5 rounded-lg text-xs bg-red-50 text-red-700 border border-red-200">
+              <div className="mt-3 p-3 rounded-xl text-xs bg-[#FDECEC] text-[#9E2A2B] border border-[#F5CECE]">
                 {feedback.message}
               </div>
             )}
 
-            <form onSubmit={handleCreate} className="mt-4 space-y-3">
+            <form onSubmit={handleCreate} className="mt-4 space-y-3.5">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                   Client
                 </label>
                 <select
@@ -419,7 +373,7 @@ const Payment = () => {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, clientId: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                 >
                   <option value="" disabled>
                     Select a client...
@@ -434,7 +388,7 @@ const Payment = () => {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                     Amount (INR)
                   </label>
                   <input
@@ -446,11 +400,11 @@ const Payment = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, amount: e.target.value }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-600 mb-1">
+                  <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                     Status
                   </label>
                   <select
@@ -458,7 +412,7 @@ const Payment = () => {
                     onChange={(e) =>
                       setForm((p) => ({ ...p, status: e.target.value }))
                     }
-                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                    className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                   >
                     <option value="pending">Pending</option>
                     <option value="paid">Paid</option>
@@ -467,7 +421,7 @@ const Payment = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                   Method
                 </label>
                 <select
@@ -475,7 +429,7 @@ const Payment = () => {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, method: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                 >
                   <option value="upi">UPI</option>
                   <option value="card">Card</option>
@@ -486,7 +440,7 @@ const Payment = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                   Description
                 </label>
                 <input
@@ -495,12 +449,12 @@ const Payment = () => {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, description: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">
+                <label className="block text-xs font-semibold text-[#5C6660] uppercase tracking-wider mb-1">
                   Transaction Reference (optional)
                 </label>
                 <input
@@ -510,7 +464,7 @@ const Payment = () => {
                   onChange={(e) =>
                     setForm((p) => ({ ...p, transactionRef: e.target.value }))
                   }
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"
                 />
               </div>
 
@@ -518,14 +472,14 @@ const Payment = () => {
                 <button
                   type="button"
                   onClick={() => setModalOpen(false)}
-                  className="rounded-lg border border-slate-300 px-4 py-2 text-sm text-slate-700 hover:bg-slate-100 cursor-pointer"
+                  className="border border-[#E5E7E2] bg-white hover:bg-[#F7F7F4] text-[#1E2421] rounded-xl px-4 py-2 text-sm font-medium transition-colors cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
+                  className="bg-[#1E3A34] hover:bg-[#3F6A5A] text-white rounded-xl px-4 py-2 text-sm font-medium transition-colors disabled:opacity-60 cursor-pointer"
                 >
                   {saving ? "Saving..." : "Create Invoice"}
                 </button>
@@ -548,8 +502,8 @@ const Payment = () => {
           loadData();
         }}
       />
-    </div>
+    </Layout>
   );
 };
 
-export default Payment;
+export default Payments;

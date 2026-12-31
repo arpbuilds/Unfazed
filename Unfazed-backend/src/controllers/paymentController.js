@@ -1,10 +1,9 @@
-const Payment = require('../models/Payment');
-const Client = require('../models/Client');
-const { notifyPaymentReceived } = require('../services/notificationService');
-const crypto = require('crypto');
-const razorpay = require('../config/razorpay');
-const { streamInvoicePDF } = require('../services/invoiceService');
-
+const Payment = require("../models/Payment");
+const Client = require("../models/Client");
+const { notifyPaymentReceived } = require("../services/notificationService");
+const crypto = require("crypto");
+const razorpay = require("../config/razorpay");
+const { streamInvoicePDF } = require("../services/invoiceService");
 
 // @desc    List payments for the authenticated therapist
 // @route   GET /api/payments?status=&clientId=
@@ -14,12 +13,12 @@ const getPayments = async (req, res, next) => {
     const { status, clientId } = req.query;
     const filter = { therapist: req.therapist._id };
 
-    if (status && status !== 'all') filter.status = status;
+    if (status && status !== "all") filter.status = status;
     if (clientId) filter.client = clientId;
 
     const payments = await Payment.find(filter)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime')
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime")
       .sort({ createdAt: -1 });
 
     res.status(200).json({ success: true, payments });
@@ -33,22 +32,30 @@ const getPayments = async (req, res, next) => {
 // @access  Private
 const getPaymentSummary = async (req, res, next) => {
   try {
-    const payments = await Payment.find({ therapist: req.therapist._id }).select('amount status');
+    const payments = await Payment.find({
+      therapist: req.therapist._id,
+    }).select("amount status");
 
     const summary = payments.reduce(
       (acc, p) => {
-        if (p.status === 'paid') {
+        if (p.status === "paid") {
           acc.totalCollected += p.amount;
           acc.paidCount += 1;
-        } else if (p.status === 'pending') {
+        } else if (p.status === "pending") {
           acc.totalPending += p.amount;
           acc.pendingCount += 1;
-        } else if (p.status === 'refunded') {
+        } else if (p.status === "refunded") {
           acc.totalRefunded += p.amount;
         }
         return acc;
       },
-      { totalCollected: 0, totalPending: 0, totalRefunded: 0, paidCount: 0, pendingCount: 0 }
+      {
+        totalCollected: 0,
+        totalPending: 0,
+        totalRefunded: 0,
+        paidCount: 0,
+        pendingCount: 0,
+      },
     );
 
     res.status(200).json({ success: true, summary });
@@ -62,13 +69,21 @@ const getPaymentSummary = async (req, res, next) => {
 // @access  Private
 const createPayment = async (req, res, next) => {
   try {
-    const { clientId, sessionId, amount, currency, status, method, description, transactionRef } =
-      req.body;
+    const {
+      clientId,
+      sessionId,
+      amount,
+      currency,
+      status,
+      method,
+      description,
+      transactionRef,
+    } = req.body;
 
     if (!clientId || amount === undefined) {
       return res.status(400).json({
         success: false,
-        message: 'clientId and amount are required',
+        message: "clientId and amount are required",
       });
     }
 
@@ -77,32 +92,34 @@ const createPayment = async (req, res, next) => {
       therapist: req.therapist._id,
     });
     if (!client) {
-      return res.status(404).json({ success: false, message: 'Client not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
     }
 
-    const finalStatus = status || 'pending';
+    const finalStatus = status || "pending";
 
     const payment = await Payment.create({
       therapist: req.therapist._id,
       client: client._id,
       session: sessionId || null,
       amount: Number(amount),
-      currency: currency || 'INR',
+      currency: currency || "INR",
       status: finalStatus,
-      method: method || 'upi',
-      description: description || 'Therapy Session',
-      transactionRef: transactionRef || '',
-      paidAt: finalStatus === 'paid' ? new Date() : null,
+      method: method || "upi",
+      description: description || "Therapy Session",
+      transactionRef: transactionRef || "",
+      paidAt: finalStatus === "paid" ? new Date() : null,
     });
 
     const populated = await Payment.findById(payment._id)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime');
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime");
 
-    if (finalStatus === 'paid') {
+    if (finalStatus === "paid") {
       notifyPaymentReceived({
-        clientName: populated.client?.name || 'Client',
-        clientEmail: populated.client?.email || '',
+        clientName: populated.client?.name || "Client",
+        clientEmail: populated.client?.email || "",
         amount: populated.amount,
         currency: populated.currency,
       });
@@ -127,10 +144,12 @@ const updatePayment = async (req, res, next) => {
     });
 
     if (!payment) {
-      return res.status(404).json({ success: false, message: 'Payment not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Payment not found" });
     }
 
-    const wasPaid = payment.status === 'paid';
+    const wasPaid = payment.status === "paid";
 
     if (amount !== undefined) payment.amount = Number(amount);
     if (method !== undefined) payment.method = method;
@@ -138,9 +157,9 @@ const updatePayment = async (req, res, next) => {
     if (transactionRef !== undefined) payment.transactionRef = transactionRef;
     if (status !== undefined) {
       payment.status = status;
-      if (status === 'paid' && !payment.paidAt) {
+      if (status === "paid" && !payment.paidAt) {
         payment.paidAt = new Date();
-      } else if (status !== 'paid') {
+      } else if (status !== "paid") {
         payment.paidAt = null;
       }
     }
@@ -148,13 +167,13 @@ const updatePayment = async (req, res, next) => {
     await payment.save();
 
     const populated = await Payment.findById(payment._id)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime');
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime");
 
-    if (!wasPaid && payment.status === 'paid') {
+    if (!wasPaid && payment.status === "paid") {
       notifyPaymentReceived({
-        clientName: populated.client?.name || 'Client',
-        clientEmail: populated.client?.email || '',
+        clientName: populated.client?.name || "Client",
+        clientEmail: populated.client?.email || "",
         amount: populated.amount,
         currency: populated.currency,
       });
@@ -177,10 +196,12 @@ const deletePayment = async (req, res, next) => {
     });
 
     if (!payment) {
-      return res.status(404).json({ success: false, message: 'Payment not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Payment not found" });
     }
 
-    res.status(200).json({ success: true, message: 'Payment deleted' });
+    res.status(200).json({ success: true, message: "Payment deleted" });
   } catch (error) {
     next(error);
   }
@@ -193,7 +214,7 @@ const createRazorpayOrder = async (req, res, next) => {
     if (!razorpay) {
       return res.status(503).json({
         success: false,
-        message: 'Razorpay keys are not configured on the server.',
+        message: "Razorpay keys are not configured on the server.",
       });
     }
 
@@ -202,12 +223,14 @@ const createRazorpayOrder = async (req, res, next) => {
       therapist: req.therapist._id,
     });
     if (!payment) {
-      return res.status(404).json({ success: false, message: 'Payment not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Payment not found" });
     }
 
     const order = await razorpay.orders.create({
       amount: Math.round(payment.amount * 100), // paise
-      currency: payment.currency || 'INR',
+      currency: payment.currency || "INR",
       receipt: `rcpt_${payment._id}`,
     });
 
@@ -230,38 +253,39 @@ const createRazorpayOrder = async (req, res, next) => {
 const handleRazorpayWebhook = async (req, res, next) => {
   try {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
-    const signature = req.headers['x-razorpay-signature'];
+    const signature = req.headers["x-razorpay-signature"];
 
     if (secret && signature) {
       const expected = crypto
-        .createHmac('sha256', secret)
+        .createHmac("sha256", secret)
         .update(JSON.stringify(req.body))
-        .digest('hex');
+        .digest("hex");
 
       if (expected !== signature) {
-        return res.status(400).json({ success: false, message: 'Invalid webhook signature' });
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid webhook signature" });
       }
     }
 
     const event = req.body.event;
-    if (event === 'payment.captured') {
+    if (event === "payment.captured") {
       const entity = req.body.payload?.payment?.entity;
       if (entity?.order_id) {
-        const payment = await Payment.findOne({ gatewayOrderId: entity.order_id }).populate(
-          'client',
-          'name email'
-        );
-        if (payment && payment.status !== 'paid') {
-          payment.status = 'paid';
-          payment.gatewayTransactionId = entity.id || '';
+        const payment = await Payment.findOne({
+          gatewayOrderId: entity.order_id,
+        }).populate("client", "name email");
+        if (payment && payment.status !== "paid") {
+          payment.status = "paid";
+          payment.gatewayTransactionId = entity.id || "";
           payment.platformFee = Math.round((entity.fee || 0) / 100);
           payment.netAmount = payment.amount - payment.platformFee;
           payment.paidAt = new Date();
           await payment.save();
 
           notifyPaymentReceived({
-            clientName: payment.client?.name || 'Client',
-            clientEmail: payment.client?.email || '',
+            clientName: payment.client?.name || "Client",
+            clientEmail: payment.client?.email || "",
             amount: payment.amount,
             currency: payment.currency,
           });
@@ -283,10 +307,12 @@ const downloadInvoicePDF = async (req, res, next) => {
     const payment = await Payment.findOne({
       _id: req.params.id,
       therapist: req.therapist._id,
-    }).populate('client', 'name email');
+    }).populate("client", "name email");
 
     if (!payment) {
-      return res.status(404).json({ success: false, message: 'Payment not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Payment not found" });
     }
 
     streamInvoicePDF(res, {
@@ -306,14 +332,18 @@ const simulateRazorpayPayment = async (req, res, next) => {
     const payment = await Payment.findOne({
       _id: req.params.id,
       therapist: req.therapist._id,
-    }).populate('client', 'name email');
+    }).populate("client", "name email");
 
     if (!payment) {
-      return res.status(404).json({ success: false, message: 'Payment not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Payment not found" });
     }
 
-    if (payment.status === 'paid') {
-      return res.status(400).json({ success: false, message: 'Invoice is already paid' });
+    if (payment.status === "paid") {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invoice is already paid" });
     }
 
     const fakeOrderId = `order_sim_${Date.now()}`;
@@ -324,15 +354,15 @@ const simulateRazorpayPayment = async (req, res, next) => {
     payment.gatewayTransactionId = fakePaymentId;
     payment.platformFee = platformFee;
     payment.netAmount = Math.round((payment.amount - platformFee) * 100) / 100;
-    payment.method = req.body.method || payment.method || 'upi';
-    payment.status = 'paid';
+    payment.method = req.body.method || payment.method || "upi";
+    payment.status = "paid";
     payment.paidAt = new Date();
 
     await payment.save();
 
     notifyPaymentReceived({
-      clientName: payment.client?.name || 'Client',
-      clientEmail: payment.client?.email || '',
+      clientName: payment.client?.name || "Client",
+      clientEmail: payment.client?.email || "",
       amount: payment.amount,
       currency: payment.currency,
     });

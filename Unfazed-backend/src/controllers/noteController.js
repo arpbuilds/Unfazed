@@ -1,6 +1,6 @@
-const SessionNote = require('../models/SessionNote');
-const Client = require('../models/Client');
-const { canAccess } = require('../services/entitlementService');
+const SessionNote = require("../models/SessionNote");
+const Client = require("../models/Client");
+const { canAccess } = require("../services/entitlementService");
 
 // @desc    List notes for the authenticated therapist (filter by clientId, noteType, search)
 // @route   GET /api/notes?clientId=&noteType=&search=
@@ -11,15 +11,15 @@ const getNotes = async (req, res, next) => {
     const filter = { therapist: req.therapist._id };
 
     if (clientId) filter.client = clientId;
-    if (noteType && noteType !== 'all') filter.noteType = noteType;
+    if (noteType && noteType !== "all") filter.noteType = noteType;
     if (search && search.trim()) {
-      const regex = new RegExp(search.trim(), 'i');
+      const regex = new RegExp(search.trim(), "i");
       filter.$or = [{ title: regex }, { content: regex }, { tags: regex }];
     }
 
     const notes = await SessionNote.find(filter)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime')
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime")
       .sort({ updatedAt: -1 });
 
     res.status(200).json({ success: true, notes });
@@ -37,11 +37,13 @@ const getNoteById = async (req, res, next) => {
       _id: req.params.id,
       therapist: req.therapist._id,
     })
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime');
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime");
 
     if (!note) {
-      return res.status(404).json({ success: false, message: 'Note not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Note not found" });
     }
 
     res.status(200).json({ success: true, note });
@@ -61,20 +63,20 @@ const createNote = async (req, res, next) => {
     if (!clientId || !title) {
       return res.status(400).json({
         success: false,
-        message: 'clientId and title are required',
+        message: "clientId and title are required",
       });
     }
 
-    if (['SOAP', 'DAP'].includes(noteType)) {
+    if (["SOAP", "DAP"].includes(noteType)) {
       const access = await canAccess(
         req.therapist._id,
-        'structuredNoteTemplates'
+        "structuredNoteTemplates",
       );
       if (!access.allowed) {
         return res.status(403).json({
           success: false,
           upgradeRequired: true,
-          featureKey: 'structuredNoteTemplates',
+          featureKey: "structuredNoteTemplates",
           message: access.reason,
         });
       }
@@ -85,7 +87,9 @@ const createNote = async (req, res, next) => {
       therapist: req.therapist._id,
     });
     if (!client) {
-      return res.status(404).json({ success: false, message: 'Client not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Client not found" });
     }
 
     const note = await SessionNote.create({
@@ -93,15 +97,15 @@ const createNote = async (req, res, next) => {
       client: client._id,
       session: sessionId || null,
       title: title.trim(),
-      noteType: noteType || 'progress',
-      content: content || '',
+      noteType: noteType || "progress",
+      content: content || "",
       tags: Array.isArray(tags) ? tags : [],
-      visibility: visibility === 'shared' ? 'shared' : 'private',
+      visibility: visibility === "shared" ? "shared" : "private",
     });
 
     const populated = await SessionNote.findById(note._id)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime');
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime");
 
     res.status(201).json({ success: true, note: populated });
   } catch (error) {
@@ -122,7 +126,9 @@ const updateNote = async (req, res, next) => {
     });
 
     if (!note) {
-      return res.status(404).json({ success: false, message: 'Note not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Note not found" });
     }
 
     if (title !== undefined) note.title = title.trim();
@@ -130,15 +136,15 @@ const updateNote = async (req, res, next) => {
     if (content !== undefined) note.content = content;
     if (Array.isArray(tags)) note.tags = tags;
     if (isLocked !== undefined) note.isLocked = isLocked;
-    if (visibility === 'private' || visibility === 'shared') {
+    if (visibility === "private" || visibility === "shared") {
       note.visibility = visibility;
     }
 
     await note.save();
 
     const populated = await SessionNote.findById(note._id)
-      .populate('client', 'name email')
-      .populate('session', 'date startTime endTime');
+      .populate("client", "name email")
+      .populate("session", "date startTime endTime");
 
     res.status(200).json({ success: true, note: populated });
   } catch (error) {
@@ -157,10 +163,12 @@ const deleteNote = async (req, res, next) => {
     });
 
     if (!note) {
-      return res.status(404).json({ success: false, message: 'Note not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Note not found" });
     }
 
-    res.status(200).json({ success: true, message: 'Note deleted' });
+    res.status(200).json({ success: true, message: "Note deleted" });
   } catch (error) {
     next(error);
   }

@@ -1,4 +1,4 @@
-const { canAccess } = require('../services/entitlementService');
+const { canAccess } = require("../services/entitlementService");
 
 const requireFeature = (featureKey) => async (req, res, next) => {
   try {

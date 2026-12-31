@@ -1,5 +1,5 @@
-const Therapist = require('../models/Therapist');
-const { slugify } = require('../utils/generateSlug');
+const Therapist = require("../models/Therapist");
+const { slugify } = require("../utils/generateSlug");
 
 // @desc    Get public therapist profile by slug
 // @route   GET /api/therapists/:slug
@@ -8,11 +8,13 @@ const getProfileBySlug = async (req, res, next) => {
   try {
     const slug = req.params.slug.toLowerCase();
     const therapist = await Therapist.findOne({ slug }).select(
-      'name slug headline bio specializations languages profileImage'
+      "name slug headline bio specializations languages profileImage",
     );
 
     if (!therapist) {
-      return res.status(404).json({ success: false, message: 'Therapist profile not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Therapist profile not found" });
     }
 
     res.status(200).json({ success: true, therapist });
@@ -26,17 +28,28 @@ const getProfileBySlug = async (req, res, next) => {
 // @access  Private
 const updateProfile = async (req, res, next) => {
   try {
-    const { name, headline, bio, specializations, languages, profileImage, slug } = req.body;
+    const {
+      name,
+      headline,
+      bio,
+      specializations,
+      languages,
+      profileImage,
+      slug,
+    } = req.body;
     const therapist = await Therapist.findById(req.therapist._id);
 
     if (!therapist) {
-      return res.status(404).json({ success: false, message: 'Therapist not found' });
+      return res
+        .status(404)
+        .json({ success: false, message: "Therapist not found" });
     }
 
     if (name !== undefined) therapist.name = name.trim();
     if (headline !== undefined) therapist.headline = headline.trim();
     if (bio !== undefined) therapist.bio = bio;
-    if (Array.isArray(specializations)) therapist.specializations = specializations;
+    if (Array.isArray(specializations))
+      therapist.specializations = specializations;
     if (Array.isArray(languages)) therapist.languages = languages;
     if (profileImage !== undefined) therapist.profileImage = profileImage;
 
@@ -44,7 +57,9 @@ const updateProfile = async (req, res, next) => {
     if (slug !== undefined) {
       const normalizedSlug = slugify(slug);
       if (!normalizedSlug) {
-        return res.status(400).json({ success: false, message: 'Invalid slug' });
+        return res
+          .status(400)
+          .json({ success: false, message: "Invalid slug" });
       }
       if (normalizedSlug !== therapist.slug) {
         const exists = await Therapist.exists({
@@ -52,7 +67,9 @@ const updateProfile = async (req, res, next) => {
           _id: { $ne: therapist._id },
         });
         if (exists) {
-          return res.status(409).json({ success: false, message: 'Slug is already taken' });
+          return res
+            .status(409)
+            .json({ success: false, message: "Slug is already taken" });
         }
         therapist.slug = normalizedSlug;
       }
