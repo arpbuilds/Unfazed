@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import axiosInstance from "../../api/axiosInstance";
+import CheckoutModal from "../../components/payments/CheckoutModal";
 
 const STATUS_STYLES = {
   paid: "bg-emerald-50 text-emerald-700 border-emerald-200",
@@ -42,6 +43,7 @@ const Payment = () => {
 
   // Modal state
   const [modalOpen, setModalOpen] = useState(false);
+  const [checkoutPayment, setCheckoutPayment] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -121,6 +123,27 @@ const Payment = () => {
       setFeedback({
         type: "error",
         message: "Failed to update payment status.",
+      });
+    }
+  };
+
+  const handleDownloadInvoice = async (paymentId) => {
+    try {
+      const res = await axiosInstance.get(`/payments/${paymentId}/invoice`, {
+        responseType: "blob",
+      });
+      const url = window.URL.createObjectURL(new Blob([res.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", `invoice-${paymentId}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      setFeedback({
+        type: "error",
+        message: "Failed to download invoice PDF.",
       });
     }
   };
@@ -312,7 +335,12 @@ const Payment = () => {
                         </p>
                       </td>
                       <td className="py-3.5 px-5 text-slate-700">
-                        {p.description}
+                        <p>{p.description}</p>
+                        {p.gatewayTransactionId && (
+                          <p className="text-[11px] text-slate-400">
+                            Txn: {p.gatewayTransactionId}
+                          </p>
+                        )}
                       </td>
                       <td className="py-3.5 px-5 text-slate-600 uppercase text-xs">
                         {p.method}
@@ -331,13 +359,27 @@ const Payment = () => {
                       </td>
                       <td className="py-3.5 px-5 text-right space-x-2 whitespace-nowrap">
                         {p.status === "pending" && (
-                          <button
-                            onClick={() => handleMarkPaid(p._id)}
-                            className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
-                          >
-                            Mark Paid
-                          </button>
+                          <>
+                            <button
+                              onClick={() => setCheckoutPayment(p)}
+                              className="text-xs font-medium text-emerald-700 hover:underline cursor-pointer"
+                            >
+                              Pay (Test)
+                            </button>
+                            <button
+                              onClick={() => handleMarkPaid(p._id)}
+                              className="text-xs font-medium text-slate-600 hover:underline cursor-pointer"
+                            >
+                              Mark Paid
+                            </button>
+                          </>
                         )}
+                        <button
+                          onClick={() => handleDownloadInvoice(p._id)}
+                          className="text-xs font-medium text-slate-700 hover:underline cursor-pointer"
+                        >
+                          Invoice PDF
+                        </button>
                         <button
                           onClick={() => handleDelete(p._id)}
                           className="text-xs font-medium text-red-600 hover:underline cursor-pointer"
@@ -492,6 +534,20 @@ const Payment = () => {
           </div>
         </div>
       )}
+
+      {/* Simulated Razorpay Checkout Modal */}
+      <CheckoutModal
+        payment={checkoutPayment}
+        onClose={() => setCheckoutPayment(null)}
+        onSuccess={(updated) => {
+          setCheckoutPayment(null);
+          setFeedback({
+            type: "success",
+            message: `Test payment captured (${updated.gatewayTransactionId})`,
+          });
+          loadData();
+        }}
+      />
     </div>
   );
 };

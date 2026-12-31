@@ -1,6 +1,10 @@
 const Payment = require('../models/Payment');
 const Client = require('../models/Client');
 const { notifyPaymentReceived } = require('../services/notificationService');
+const crypto = require('crypto');
+const razorpay = require('../config/razorpay');
+const { streamInvoicePDF } = require('../services/invoiceService');
+
 
 // @desc    List payments for the authenticated therapist
 // @route   GET /api/payments?status=&clientId=
@@ -181,6 +185,163 @@ const deletePayment = async (req, res, next) => {
     next(error);
   }
 };
+// @desc    Create a Razorpay test-mode order for an existing payment invoice
+// @route   POST /api/payments/:id/create-order
+// @access  Private
+const createRazorpayOrder = async (req, res, next) => {
+  try {
+    if (!razorpay) {
+      return res.status(503).json({
+        success: false,
+        message: 'Razorpay keys are not configured on the server.',
+      });
+    }
+
+    const payment = await Payment.findOne({
+      _id: req.params.id,
+      therapist: req.therapist._id,
+    });
+    if (!payment) {
+      return res.status(404).json({ success: false, message: 'Payment not found' });
+    }
+
+    const order = await razorpay.orders.create({
+      amount: Math.round(payment.amount * 100), // paise
+      currency: payment.currency || 'INR',
+      receipt: `rcpt_${payment._id}`,
+    });
+
+    payment.gatewayOrderId = order.id;
+    await payment.save();
+
+    res.status(200).json({
+      success: true,
+      order,
+      keyId: process.env.RAZORPAY_KEY_ID,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Razorpay webhook handler (verifies HMAC signature, marks invoice paid)
+// @route   POST /api/payments/webhook
+// @access  Public (verified via x-razorpay-signature)
+const handleRazorpayWebhook = async (req, res, next) => {
+  try {
+    const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
+    const signature = req.headers['x-razorpay-signature'];
+
+    if (secret && signature) {
+      const expected = crypto
+        .createHmac('sha256', secret)
+        .update(JSON.stringify(req.body))
+        .digest('hex');
+
+      if (expected !== signature) {
+        return res.status(400).json({ success: false, message: 'Invalid webhook signature' });
+      }
+    }
+
+    const event = req.body.event;
+    if (event === 'payment.captured') {
+      const entity = req.body.payload?.payment?.entity;
+      if (entity?.order_id) {
+        const payment = await Payment.findOne({ gatewayOrderId: entity.order_id }).populate(
+          'client',
+          'name email'
+        );
+        if (payment && payment.status !== 'paid') {
+          payment.status = 'paid';
+          payment.gatewayTransactionId = entity.id || '';
+          payment.platformFee = Math.round((entity.fee || 0) / 100);
+          payment.netAmount = payment.amount - payment.platformFee;
+          payment.paidAt = new Date();
+          await payment.save();
+
+          notifyPaymentReceived({
+            clientName: payment.client?.name || 'Client',
+            clientEmail: payment.client?.email || '',
+            amount: payment.amount,
+            currency: payment.currency,
+          });
+        }
+      }
+    }
+
+    res.status(200).json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// @desc    Download GST-style PDF invoice for a payment
+// @route   GET /api/payments/:id/invoice
+// @access  Private
+const downloadInvoicePDF = async (req, res, next) => {
+  try {
+    const payment = await Payment.findOne({
+      _id: req.params.id,
+      therapist: req.therapist._id,
+    }).populate('client', 'name email');
+
+    if (!payment) {
+      return res.status(404).json({ success: false, message: 'Payment not found' });
+    }
+
+    streamInvoicePDF(res, {
+      payment,
+      therapist: req.therapist,
+      client: payment.client,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+// @desc    Simulate a Razorpay test-mode payment capture (stub gateway)
+// @route   POST /api/payments/:id/simulate-pay
+// @access  Private
+const simulateRazorpayPayment = async (req, res, next) => {
+  try {
+    const payment = await Payment.findOne({
+      _id: req.params.id,
+      therapist: req.therapist._id,
+    }).populate('client', 'name email');
+
+    if (!payment) {
+      return res.status(404).json({ success: false, message: 'Payment not found' });
+    }
+
+    if (payment.status === 'paid') {
+      return res.status(400).json({ success: false, message: 'Invoice is already paid' });
+    }
+
+    const fakeOrderId = `order_sim_${Date.now()}`;
+    const fakePaymentId = `pay_sim_${Math.random().toString(36).slice(2, 10)}`;
+    const platformFee = Math.round(payment.amount * 0.02 * 100) / 100; // simulated 2% fee
+
+    payment.gatewayOrderId = fakeOrderId;
+    payment.gatewayTransactionId = fakePaymentId;
+    payment.platformFee = platformFee;
+    payment.netAmount = Math.round((payment.amount - platformFee) * 100) / 100;
+    payment.method = req.body.method || payment.method || 'upi';
+    payment.status = 'paid';
+    payment.paidAt = new Date();
+
+    await payment.save();
+
+    notifyPaymentReceived({
+      clientName: payment.client?.name || 'Client',
+      clientEmail: payment.client?.email || '',
+      amount: payment.amount,
+      currency: payment.currency,
+    });
+
+    res.status(200).json({ success: true, payment });
+  } catch (error) {
+    next(error);
+  }
+};
 
 module.exports = {
   getPayments,
@@ -188,4 +349,8 @@ module.exports = {
   createPayment,
   updatePayment,
   deletePayment,
+  createRazorpayOrder,
+  handleRazorpayWebhook,
+  downloadInvoicePDF,
+  simulateRazorpayPayment,
 };
