@@ -45,6 +45,7 @@ const Notes = () => {
   const [title, setTitle] = useState("");
   const [clientId, setClientId] = useState("");
   const [noteType, setNoteType] = useState("progress");
+  const [visibility, setVisibility] = useState("private");
   const [tags, setTags] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
@@ -102,6 +103,7 @@ const Notes = () => {
     setActiveNoteId(null);
     setTitle("");
     setNoteType("progress");
+    setVisibility("private");
     setTags("");
     setUpgradeMsg("");
     if (clients.length > 0) setClientId(clients[0]._id);
@@ -114,6 +116,7 @@ const Notes = () => {
     setTitle(note.title || "");
     setClientId(note.client?._id || "");
     setNoteType(note.noteType || "progress");
+    setVisibility(note.visibility || "private");
     setTags((note.tags || []).join(", "));
     setUpgradeMsg("");
     editor?.commands.setContent(note.content || "");
@@ -123,7 +126,7 @@ const Notes = () => {
   const applyTemplate = (type) => {
     if (["SOAP", "DAP"].includes(type) && !canUse("structuredNoteTemplates")) {
       setUpgradeMsg(
-        "SOAP & DAP structured templates are available on the Pro plan and above.",
+        "SOAP & DAP structured templates are available on the Pro plan and above."
       );
       return;
     }
@@ -148,6 +151,7 @@ const Notes = () => {
       clientId,
       title: title.trim(),
       noteType,
+      visibility,
       content: editor?.getHTML() || "",
       tags: tags
         .split(",")
@@ -159,11 +163,11 @@ const Notes = () => {
       if (activeNoteId) {
         const { data } = await axiosInstance.put(
           `/notes/${activeNoteId}`,
-          payload,
+          payload
         );
         setFeedback({ type: "success", message: "Note updated." });
         setNotes((prev) =>
-          prev.map((n) => (n._id === activeNoteId ? data.note : n)),
+          prev.map((n) => (n._id === activeNoteId ? data.note : n))
         );
       } else {
         const { data } = await axiosInstance.post("/notes", payload);
@@ -348,13 +352,20 @@ const Notes = () => {
                     <p className="text-sm font-semibold text-slate-900 truncate">
                       {n.title}
                     </p>
-                    <span
-                      className={`px-1.5 py-0.5 rounded text-[10px] font-medium border shrink-0 ${
-                        TYPE_STYLES[n.noteType] || TYPE_STYLES.general
-                      }`}
-                    >
-                      {n.noteType}
-                    </span>
+                    <div className="flex items-center gap-1 shrink-0">
+                      {n.visibility === "shared" && (
+                        <span className="px-1.5 py-0.5 rounded text-[10px] font-medium border bg-emerald-50 text-emerald-700 border-emerald-200">
+                          Shared
+                        </span>
+                      )}
+                      <span
+                        className={`px-1.5 py-0.5 rounded text-[10px] font-medium border ${
+                          TYPE_STYLES[n.noteType] || TYPE_STYLES.general
+                        }`}
+                      >
+                        {n.noteType}
+                      </span>
+                    </div>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5 truncate">
                     {n.client?.name || "Unknown client"}
@@ -456,6 +467,34 @@ const Notes = () => {
               />
             </div>
 
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-xs font-medium text-slate-600 mr-1">
+                Visibility:
+              </span>
+              <button
+                type="button"
+                onClick={() => setVisibility("private")}
+                className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                  visibility === "private"
+                    ? "bg-slate-900 text-white border-slate-900"
+                    : "bg-white text-slate-600 border-slate-300 hover:border-slate-900"
+                }`}
+              >
+                Private (Therapist Only)
+              </button>
+              <button
+                type="button"
+                onClick={() => setVisibility("shared")}
+                className={`px-3 py-1 rounded-full text-xs font-medium border cursor-pointer ${
+                  visibility === "shared"
+                    ? "bg-emerald-700 text-white border-emerald-700"
+                    : "bg-white text-slate-600 border-slate-300 hover:border-emerald-700"
+                }`}
+              >
+                Shared with Client
+              </button>
+            </div>
+
             {/* TipTap Toolbar + Editor */}
             <div className="rounded-xl border border-slate-300 overflow-hidden">
               {editor && (
@@ -480,7 +519,7 @@ const Notes = () => {
                       editor.chain().focus().toggleHeading({ level: 3 }).run()
                     }
                     className={toolbarBtn(
-                      editor.isActive("heading", { level: 3 }),
+                      editor.isActive("heading", { level: 3 })
                     )}
                   >
                     Heading
@@ -537,8 +576,8 @@ const Notes = () => {
                 {saving
                   ? "Saving..."
                   : activeNoteId
-                    ? "Update Note"
-                    : "Save Note"}
+                  ? "Update Note"
+                  : "Save Note"}
               </button>
             </div>
           </form>
