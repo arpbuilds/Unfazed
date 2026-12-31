@@ -97,6 +97,12 @@ const Dashboard = () => {
           >
             Notes
           </Link>
+          <Link
+            to="/analytics"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Analytics
+          </Link>
           {therapist?.slug && (
             <Link
               to={`/${therapist.slug}`}

@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useEditor, EditorContent } from '@tiptap/react';
-import StarterKit from '@tiptap/starter-kit';
-import { useAuth } from '../../context/AuthContext';
-import axiosInstance from '../../api/axiosInstance';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useEditor, EditorContent } from "@tiptap/react";
+import StarterKit from "@tiptap/starter-kit";
+import { useAuth } from "../../context/AuthContext";
+import axiosInstance from "../../api/axiosInstance";
 
 const NOTE_TYPES = [
-  { value: 'progress', label: 'Progress' },
-  { value: 'SOAP', label: 'SOAP' },
-  { value: 'DAP', label: 'DAP' },
-  { value: 'general', label: 'General' },
+  { value: "progress", label: "Progress" },
+  { value: "SOAP", label: "SOAP" },
+  { value: "DAP", label: "DAP" },
+  { value: "general", label: "General" },
 ];
 
 const TEMPLATES = {
@@ -20,10 +20,10 @@ const TEMPLATES = {
 };
 
 const TYPE_STYLES = {
-  SOAP: 'bg-indigo-50 text-indigo-700 border-indigo-200',
-  DAP: 'bg-purple-50 text-purple-700 border-purple-200',
-  progress: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  general: 'bg-slate-100 text-slate-600 border-slate-200',
+  SOAP: "bg-indigo-50 text-indigo-700 border-indigo-200",
+  DAP: "bg-purple-50 text-purple-700 border-purple-200",
+  progress: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  general: "bg-slate-100 text-slate-600 border-slate-200",
 };
 
 const Notes = () => {
@@ -33,18 +33,18 @@ const Notes = () => {
   const [loading, setLoading] = useState(true);
 
   // Filters
-  const [search, setSearch] = useState('');
-  const [clientFilter, setClientFilter] = useState('');
-  const [typeFilter, setTypeFilter] = useState('all');
+  const [search, setSearch] = useState("");
+  const [clientFilter, setClientFilter] = useState("");
+  const [typeFilter, setTypeFilter] = useState("all");
 
   // Editor state
   const [activeNoteId, setActiveNoteId] = useState(null); // null = creating new note
-  const [title, setTitle] = useState('');
-  const [clientId, setClientId] = useState('');
-  const [noteType, setNoteType] = useState('progress');
-  const [tags, setTags] = useState('');
+  const [title, setTitle] = useState("");
+  const [clientId, setClientId] = useState("");
+  const [noteType, setNoteType] = useState("progress");
+  const [tags, setTags] = useState("");
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -52,7 +52,7 @@ const Notes = () => {
     editorProps: {
       attributes: {
         class:
-          'min-h-[240px] max-w-none p-4 focus:outline-none text-sm text-slate-800 leading-relaxed [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-slate-600',
+          "min-h-[240px] max-w-none p-4 focus:outline-none text-sm text-slate-800 leading-relaxed [&_h3]:text-sm [&_h3]:font-bold [&_h3]:text-slate-900 [&_h3]:mt-3 [&_h3]:mb-1 [&_ul]:list-disc [&_ul]:pl-5 [&_ol]:list-decimal [&_ol]:pl-5 [&_blockquote]:border-l-2 [&_blockquote]:border-slate-300 [&_blockquote]:pl-3 [&_blockquote]:italic [&_blockquote]:text-slate-600",
       },
     },
   });
@@ -60,16 +60,16 @@ const Notes = () => {
   const fetchNotes = async () => {
     setLoading(true);
     try {
-      const { data } = await axiosInstance.get('/notes', {
+      const { data } = await axiosInstance.get("/notes", {
         params: {
           ...(clientFilter && { clientId }),
-          ...(typeFilter !== 'all' && { noteType: typeFilter }),
+          ...(typeFilter !== "all" && { noteType: typeFilter }),
           ...(search.trim() && { search: search.trim() }),
         },
       });
       setNotes(data.notes || []);
     } catch {
-      setFeedback({ type: 'error', message: 'Failed to load notes.' });
+      setFeedback({ type: "error", message: "Failed to load notes." });
     } finally {
       setLoading(false);
     }
@@ -78,7 +78,7 @@ const Notes = () => {
   useEffect(() => {
     const loadClients = async () => {
       try {
-        const { data } = await axiosInstance.get('/clients');
+        const { data } = await axiosInstance.get("/clients");
         setClients(data.clients || []);
         if (data.clients?.length > 0 && !clientId) {
           setClientId(data.clients[0]._id);
@@ -96,66 +96,71 @@ const Notes = () => {
 
   const handleNewNote = () => {
     setActiveNoteId(null);
-    setTitle('');
-    setNoteType('progress');
-    setTags('');
+    setTitle("");
+    setNoteType("progress");
+    setTags("");
     if (clients.length > 0) setClientId(clients[0]._id);
     editor?.commands.setContent(TEMPLATES.progress);
-    setFeedback({ type: '', message: '' });
+    setFeedback({ type: "", message: "" });
   };
 
   const handleSelectNote = (note) => {
     setActiveNoteId(note._id);
-    setTitle(note.title || '');
-    setClientId(note.client?._id || '');
-    setNoteType(note.noteType || 'progress');
-    setTags((note.tags || []).join(', '));
-    editor?.commands.setContent(note.content || '');
-    setFeedback({ type: '', message: '' });
+    setTitle(note.title || "");
+    setClientId(note.client?._id || "");
+    setNoteType(note.noteType || "progress");
+    setTags((note.tags || []).join(", "));
+    editor?.commands.setContent(note.content || "");
+    setFeedback({ type: "", message: "" });
   };
 
   const applyTemplate = (type) => {
     setNoteType(type);
     if (!activeNoteId && editor) {
-      editor.commands.setContent(TEMPLATES[type] || '<p></p>');
+      editor.commands.setContent(TEMPLATES[type] || "<p></p>");
     }
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     if (!clientId) {
-      setFeedback({ type: 'error', message: 'Please select a client first.' });
+      setFeedback({ type: "error", message: "Please select a client first." });
       return;
     }
     setSaving(true);
-    setFeedback({ type: '', message: '' });
+    setFeedback({ type: "", message: "" });
 
     const payload = {
       clientId,
       title: title.trim(),
       noteType,
-      content: editor?.getHTML() || '',
+      content: editor?.getHTML() || "",
       tags: tags
-        .split(',')
+        .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
     };
 
     try {
       if (activeNoteId) {
-        const { data } = await axiosInstance.put(`/notes/${activeNoteId}`, payload);
-        setFeedback({ type: 'success', message: 'Note updated.' });
-        setNotes((prev) => prev.map((n) => (n._id === activeNoteId ? data.note : n)));
+        const { data } = await axiosInstance.put(
+          `/notes/${activeNoteId}`,
+          payload,
+        );
+        setFeedback({ type: "success", message: "Note updated." });
+        setNotes((prev) =>
+          prev.map((n) => (n._id === activeNoteId ? data.note : n)),
+        );
       } else {
-        const { data } = await axiosInstance.post('/notes', payload);
+        const { data } = await axiosInstance.post("/notes", payload);
         setActiveNoteId(data.note._id);
-        setFeedback({ type: 'success', message: 'Note saved.' });
+        setFeedback({ type: "success", message: "Note saved." });
         setNotes((prev) => [data.note, ...prev]);
       }
     } catch (err) {
       setFeedback({
-        type: 'error',
-        message: err.response?.data?.message || 'Failed to save note.',
+        type: "error",
+        message: err.response?.data?.message || "Failed to save note.",
       });
     } finally {
       setSaving(false);
@@ -163,22 +168,23 @@ const Notes = () => {
   };
 
   const handleDelete = async () => {
-    if (!activeNoteId || !window.confirm('Delete this note permanently?')) return;
+    if (!activeNoteId || !window.confirm("Delete this note permanently?"))
+      return;
     try {
       await axiosInstance.delete(`/notes/${activeNoteId}`);
       setNotes((prev) => prev.filter((n) => n._id !== activeNoteId));
       handleNewNote();
-      setFeedback({ type: 'success', message: 'Note deleted.' });
+      setFeedback({ type: "success", message: "Note deleted." });
     } catch {
-      setFeedback({ type: 'error', message: 'Failed to delete note.' });
+      setFeedback({ type: "error", message: "Failed to delete note." });
     }
   };
 
   const toolbarBtn = (isActive) =>
     `px-2.5 py-1 rounded text-xs font-medium border cursor-pointer ${
       isActive
-        ? 'bg-slate-900 text-white border-slate-900'
-        : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-100'
+        ? "bg-slate-900 text-white border-slate-900"
+        : "bg-white text-slate-700 border-slate-200 hover:bg-slate-100"
     }`;
 
   return (
@@ -189,17 +195,35 @@ const Notes = () => {
           <p className="text-xs text-slate-500">Session Notes</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/dashboard"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Profile
           </Link>
-          <Link to="/schedule" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/schedule"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Schedule
           </Link>
-          <Link to="/clients" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/clients"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Clients
           </Link>
-          <Link to="/notes" className="text-sm font-medium text-slate-900 underline">
+          <Link
+            to="/notes"
+            className="text-sm font-medium text-slate-900 underline"
+          >
             Notes
+          </Link>
+          <Link
+            to="/analytics"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Analytics
           </Link>
           {therapist?.slug && (
             <Link
@@ -283,7 +307,9 @@ const Notes = () => {
           {loading ? (
             <p className="text-xs text-slate-500">Loading notes...</p>
           ) : notes.length === 0 ? (
-            <p className="text-xs text-slate-500">No notes yet. Write your first one →</p>
+            <p className="text-xs text-slate-500">
+              No notes yet. Write your first one →
+            </p>
           ) : (
             <div className="divide-y divide-slate-200 max-h-[480px] overflow-y-auto">
               {notes.map((n) => (
@@ -291,11 +317,13 @@ const Notes = () => {
                   key={n._id}
                   onClick={() => handleSelectNote(n)}
                   className={`w-full text-left py-3 px-2 rounded-lg hover:bg-slate-50 cursor-pointer ${
-                    activeNoteId === n._id ? 'bg-slate-100' : ''
+                    activeNoteId === n._id ? "bg-slate-100" : ""
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <p className="text-sm font-semibold text-slate-900 truncate">{n.title}</p>
+                    <p className="text-sm font-semibold text-slate-900 truncate">
+                      {n.title}
+                    </p>
                     <span
                       className={`px-1.5 py-0.5 rounded text-[10px] font-medium border shrink-0 ${
                         TYPE_STYLES[n.noteType] || TYPE_STYLES.general
@@ -305,7 +333,7 @@ const Notes = () => {
                     </span>
                   </div>
                   <p className="text-xs text-slate-500 mt-0.5 truncate">
-                    {n.client?.name || 'Unknown client'}
+                    {n.client?.name || "Unknown client"}
                   </p>
                 </button>
               ))}
@@ -318,7 +346,7 @@ const Notes = () => {
           <form onSubmit={handleSave} className="space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <h2 className="text-lg font-bold text-slate-900">
-                {activeNoteId ? 'Edit Session Note' : 'New Session Note'}
+                {activeNoteId ? "Edit Session Note" : "New Session Note"}
               </h2>
               <div className="flex flex-wrap gap-1.5">
                 {NOTE_TYPES.map((t) => (
@@ -328,8 +356,8 @@ const Notes = () => {
                     onClick={() => applyTemplate(t.value)}
                     className={`px-2.5 py-1 rounded-full text-xs font-medium border cursor-pointer ${
                       noteType === t.value
-                        ? 'bg-slate-900 text-white border-slate-900'
-                        : 'bg-white text-slate-600 border-slate-300 hover:border-slate-900'
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-white text-slate-600 border-slate-300 hover:border-slate-900"
                     }`}
                   >
                     {t.label}
@@ -341,9 +369,9 @@ const Notes = () => {
             {feedback.message && (
               <div
                 className={`p-3 rounded-lg text-sm border ${
-                  feedback.type === 'success'
-                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                    : 'bg-red-50 text-red-700 border-red-200'
+                  feedback.type === "success"
+                    ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    : "bg-red-50 text-red-700 border-red-200"
                 }`}
               >
                 {feedback.message}
@@ -352,7 +380,9 @@ const Notes = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Client</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Client
+                </label>
                 <select
                   required
                   value={clientId}
@@ -370,7 +400,9 @@ const Notes = () => {
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-slate-600 mb-1">Note Title</label>
+                <label className="block text-xs font-medium text-slate-600 mb-1">
+                  Note Title
+                </label>
                 <input
                   type="text"
                   required
@@ -402,42 +434,52 @@ const Notes = () => {
                   <button
                     type="button"
                     onClick={() => editor.chain().focus().toggleBold().run()}
-                    className={toolbarBtn(editor.isActive('bold'))}
+                    className={toolbarBtn(editor.isActive("bold"))}
                   >
                     B
                   </button>
                   <button
                     type="button"
                     onClick={() => editor.chain().focus().toggleItalic().run()}
-                    className={toolbarBtn(editor.isActive('italic'))}
+                    className={toolbarBtn(editor.isActive("italic"))}
                   >
                     I
                   </button>
                   <button
                     type="button"
-                    onClick={() => editor.chain().focus().toggleHeading({ level: 3 }).run()}
-                    className={toolbarBtn(editor.isActive('heading', { level: 3 }))}
+                    onClick={() =>
+                      editor.chain().focus().toggleHeading({ level: 3 }).run()
+                    }
+                    className={toolbarBtn(
+                      editor.isActive("heading", { level: 3 }),
+                    )}
                   >
                     Heading
                   </button>
                   <button
                     type="button"
-                    onClick={() => editor.chain().focus().toggleBulletList().run()}
-                    className={toolbarBtn(editor.isActive('bulletList'))}
+                    onClick={() =>
+                      editor.chain().focus().toggleBulletList().run()
+                    }
+                    className={toolbarBtn(editor.isActive("bulletList"))}
                   >
                     • List
                   </button>
                   <button
                     type="button"
-                    onClick={() => editor.chain().focus().toggleOrderedList().run()}
-                    className={toolbarBtn(editor.isActive('orderedList'))}
+                    onClick={() =>
+                      editor.chain().focus().toggleOrderedList().run()
+                    }
+                    className={toolbarBtn(editor.isActive("orderedList"))}
                   >
                     1. List
                   </button>
                   <button
                     type="button"
-                    onClick={() => editor.chain().focus().toggleBlockquote().run()}
-                    className={toolbarBtn(editor.isActive('blockquote'))}
+                    onClick={() =>
+                      editor.chain().focus().toggleBlockquote().run()
+                    }
+                    className={toolbarBtn(editor.isActive("blockquote"))}
                   >
                     Quote
                   </button>
@@ -463,7 +505,11 @@ const Notes = () => {
                 disabled={saving}
                 className="rounded-lg bg-slate-900 text-white px-5 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
               >
-                {saving ? 'Saving...' : activeNoteId ? 'Update Note' : 'Save Note'}
+                {saving
+                  ? "Saving..."
+                  : activeNoteId
+                    ? "Update Note"
+                    : "Save Note"}
               </button>
             </div>
           </form>

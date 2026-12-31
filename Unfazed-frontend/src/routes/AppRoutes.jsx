@@ -8,6 +8,7 @@ import Schedule from "../pages/therapist/Schedule";
 import Clients from '../pages/therapist/Clients';
 import Notes from '../pages/therapist/Notes';
 import Payments from '../pages/therapist/Payments';
+import Analytics from '../pages/therapist/Analytics';
 
 const ProtectedRoute = ({ children }) => {
   const { therapist, loading } = useAuth();
@@ -64,6 +65,14 @@ const AppRoutes = () => {
         element={
           <ProtectedRoute>
             <Payments />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/analytics"
+        element={
+          <ProtectedRoute>
+            <Analytics />
           </ProtectedRoute>
         }
       />
