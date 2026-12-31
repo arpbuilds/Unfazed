@@ -1,5 +1,6 @@
 const Payment = require('../models/Payment');
 const Client = require('../models/Client');
+const { notifyPaymentReceived } = require('../services/notificationService');
 
 // @desc    List payments for the authenticated therapist
 // @route   GET /api/payments?status=&clientId=
@@ -94,6 +95,15 @@ const createPayment = async (req, res, next) => {
       .populate('client', 'name email')
       .populate('session', 'date startTime endTime');
 
+    if (finalStatus === 'paid') {
+      notifyPaymentReceived({
+        clientName: populated.client?.name || 'Client',
+        clientEmail: populated.client?.email || '',
+        amount: populated.amount,
+        currency: populated.currency,
+      });
+    }
+
     res.status(201).json({ success: true, payment: populated });
   } catch (error) {
     next(error);
@@ -116,6 +126,8 @@ const updatePayment = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Payment not found' });
     }
 
+    const wasPaid = payment.status === 'paid';
+
     if (amount !== undefined) payment.amount = Number(amount);
     if (method !== undefined) payment.method = method;
     if (description !== undefined) payment.description = description;
@@ -134,6 +146,15 @@ const updatePayment = async (req, res, next) => {
     const populated = await Payment.findById(payment._id)
       .populate('client', 'name email')
       .populate('session', 'date startTime endTime');
+
+    if (!wasPaid && payment.status === 'paid') {
+      notifyPaymentReceived({
+        clientName: populated.client?.name || 'Client',
+        clientEmail: populated.client?.email || '',
+        amount: populated.amount,
+        currency: populated.currency,
+      });
+    }
 
     res.status(200).json({ success: true, payment: populated });
   } catch (error) {
