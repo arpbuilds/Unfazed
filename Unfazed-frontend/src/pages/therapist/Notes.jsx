@@ -4,6 +4,8 @@ import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { useAuth } from "../../context/AuthContext";
 import axiosInstance from "../../api/axiosInstance";
+import useEntitlement from "../../hooks/useEntitlement";
+import UpgradeBanner from "../../components/common/UpgradeBanner";
 
 const NOTE_TYPES = [
   { value: "progress", label: "Progress" },
@@ -28,6 +30,7 @@ const TYPE_STYLES = {
 
 const Notes = () => {
   const { therapist, logout } = useAuth();
+  const { canUse } = useEntitlement();
   const [notes, setNotes] = useState([]);
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -45,6 +48,7 @@ const Notes = () => {
   const [tags, setTags] = useState("");
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
+  const [upgradeMsg, setUpgradeMsg] = useState("");
 
   const editor = useEditor({
     extensions: [StarterKit],
@@ -62,7 +66,7 @@ const Notes = () => {
     try {
       const { data } = await axiosInstance.get("/notes", {
         params: {
-          ...(clientFilter && { clientId }),
+          ...(clientFilter && { clientId: clientFilter }),
           ...(typeFilter !== "all" && { noteType: typeFilter }),
           ...(search.trim() && { search: search.trim() }),
         },
@@ -99,6 +103,7 @@ const Notes = () => {
     setTitle("");
     setNoteType("progress");
     setTags("");
+    setUpgradeMsg("");
     if (clients.length > 0) setClientId(clients[0]._id);
     editor?.commands.setContent(TEMPLATES.progress);
     setFeedback({ type: "", message: "" });
@@ -110,11 +115,19 @@ const Notes = () => {
     setClientId(note.client?._id || "");
     setNoteType(note.noteType || "progress");
     setTags((note.tags || []).join(", "));
+    setUpgradeMsg("");
     editor?.commands.setContent(note.content || "");
     setFeedback({ type: "", message: "" });
   };
 
   const applyTemplate = (type) => {
+    if (["SOAP", "DAP"].includes(type) && !canUse("structuredNoteTemplates")) {
+      setUpgradeMsg(
+        "SOAP & DAP structured templates are available on the Pro plan and above.",
+      );
+      return;
+    }
+    setUpgradeMsg("");
     setNoteType(type);
     if (!activeNoteId && editor) {
       editor.commands.setContent(TEMPLATES[type] || "<p></p>");
@@ -129,6 +142,7 @@ const Notes = () => {
     }
     setSaving(true);
     setFeedback({ type: "", message: "" });
+    setUpgradeMsg("");
 
     const payload = {
       clientId,
@@ -158,10 +172,14 @@ const Notes = () => {
         setNotes((prev) => [data.note, ...prev]);
       }
     } catch (err) {
-      setFeedback({
-        type: "error",
-        message: err.response?.data?.message || "Failed to save note.",
-      });
+      if (err.response?.status === 403 && err.response?.data?.upgradeRequired) {
+        setUpgradeMsg(err.response.data.message);
+      } else {
+        setFeedback({
+          type: "error",
+          message: err.response?.data?.message || "Failed to save note.",
+        });
+      }
     } finally {
       setSaving(false);
     }
@@ -218,6 +236,12 @@ const Notes = () => {
             className="text-sm font-medium text-slate-900 underline"
           >
             Notes
+          </Link>
+          <Link
+            to="/payments"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Payments
           </Link>
           <Link
             to="/analytics"
@@ -365,6 +389,11 @@ const Notes = () => {
                 ))}
               </div>
             </div>
+
+            <UpgradeBanner
+              message={upgradeMsg}
+              onClose={() => setUpgradeMsg("")}
+            />
 
             {feedback.message && (
               <div

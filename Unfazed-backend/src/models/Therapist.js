@@ -1,15 +1,15 @@
-const mongoose = require('mongoose');
+const mongoose = require("mongoose");
 
 const therapistSchema = new mongoose.Schema(
   {
     name: {
       type: String,
-      required: [true, 'Name is required'],
+      required: [true, "Name is required"],
       trim: true,
     },
     email: {
       type: String,
-      required: [true, 'Email is required'],
+      required: [true, "Email is required"],
       unique: true,
       lowercase: true,
       trim: true,
@@ -29,11 +29,11 @@ const therapistSchema = new mongoose.Schema(
     headline: {
       type: String,
       trim: true,
-      default: '',
+      default: "",
     },
     bio: {
       type: String,
-      default: '',
+      default: "",
     },
     specializations: {
       type: [String],
@@ -45,14 +45,15 @@ const therapistSchema = new mongoose.Schema(
     },
     profileImage: {
       type: String,
-      default: '',
+      default: "",
     },
     subscriptionTier: {
       type: String,
-      default: 'free',
+      enum: ["free", "pro", "studio"],
+      default: "free",
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-module.exports = mongoose.model('Therapist', therapistSchema);
+module.exports = mongoose.model("Therapist", therapistSchema);

@@ -53,6 +53,18 @@ const getNoteById = async (req, res, next) => {
 // @route   POST /api/notes
 // @access  Private
 const createNote = async (req, res, next) => {
+  const { canAccess } = require('../services/entitlementService');
+if (['SOAP', 'DAP'].includes(noteType)) {
+  const access = await canAccess(req.therapist._id, 'structuredNoteTemplates');
+  if (!access.allowed) {
+    return res.status(403).json({
+      success: false,
+      upgradeRequired: true,
+      featureKey: 'structuredNoteTemplates',
+      message: access.reason,
+    });
+  }
+}
   try {
     const { clientId, sessionId, title, noteType, content, tags } = req.body;
 

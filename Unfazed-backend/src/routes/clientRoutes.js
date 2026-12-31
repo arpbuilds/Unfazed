@@ -7,6 +7,7 @@ const {
   deleteClient,
 } = require('../controllers/clientController');
 const { protect } = require('../middleware/authMiddleware');
+const { requireFeature } = require('../middleware/entitlementMiddleware');
 
 const router = express.Router();
 
@@ -15,5 +16,6 @@ router.use(protect);
 
 router.route('/').get(getClients).post(createClient);
 router.route('/:id').get(getClientById).put(updateClient).delete(deleteClient);
+router.route('/').get(getClients).post(requireFeature('add_active_client'), createClient);
 
 module.exports = router;
