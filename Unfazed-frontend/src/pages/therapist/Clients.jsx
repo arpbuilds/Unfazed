@@ -1,29 +1,29 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import axiosInstance from '../../api/axiosInstance';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import axiosInstance from "../../api/axiosInstance";
 
 const STATUS_STYLES = {
-  lead: 'bg-amber-50 text-amber-700 border-amber-200',
-  active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-  paused: 'bg-slate-100 text-slate-600 border-slate-200',
-  archived: 'bg-red-50 text-red-600 border-red-200',
+  lead: "bg-amber-50 text-amber-700 border-amber-200",
+  active: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  paused: "bg-slate-100 text-slate-600 border-slate-200",
+  archived: "bg-red-50 text-red-600 border-red-200",
 };
 
 const EMPTY_FORM = {
-  name: '',
-  email: '',
-  phone: '',
-  status: 'active',
-  tags: '',
-  intakeNotes: '',
+  name: "",
+  email: "",
+  phone: "",
+  status: "active",
+  tags: "",
+  intakeNotes: "",
 };
 
 const Clients = () => {
   const { therapist, logout } = useAuth();
   const [clients, setClients] = useState([]);
-  const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('all');
+  const [search, setSearch] = useState("");
+  const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
   // Add / Edit modal state
@@ -31,7 +31,7 @@ const Clients = () => {
   const [editingClient, setEditingClient] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
-  const [feedback, setFeedback] = useState({ type: '', message: '' });
+  const [feedback, setFeedback] = useState({ type: "", message: "" });
 
   // Client detail & session history drawer state
   const [selectedClient, setSelectedClient] = useState(null);
@@ -41,15 +41,15 @@ const Clients = () => {
   const fetchClients = async () => {
     setLoading(true);
     try {
-      const { data } = await axiosInstance.get('/clients', {
+      const { data } = await axiosInstance.get("/clients", {
         params: {
           ...(search.trim() && { search: search.trim() }),
-          ...(statusFilter !== 'all' && { status: statusFilter }),
+          ...(statusFilter !== "all" && { status: statusFilter }),
         },
       });
       setClients(data.clients || []);
     } catch {
-      setFeedback({ type: 'error', message: 'Failed to load clients.' });
+      setFeedback({ type: "error", message: "Failed to load clients." });
     } finally {
       setLoading(false);
     }
@@ -67,35 +67,35 @@ const Clients = () => {
   const openAddModal = () => {
     setEditingClient(null);
     setForm(EMPTY_FORM);
-    setFeedback({ type: '', message: '' });
+    setFeedback({ type: "", message: "" });
     setModalOpen(true);
   };
 
   const openEditModal = (client) => {
     setEditingClient(client);
     setForm({
-      name: client.name || '',
-      email: client.email || '',
-      phone: client.phone || '',
-      status: client.status || 'active',
-      tags: (client.tags || []).join(', '),
-      intakeNotes: client.intakeNotes || '',
+      name: client.name || "",
+      email: client.email || "",
+      phone: client.phone || "",
+      status: client.status || "active",
+      tags: (client.tags || []).join(", "),
+      intakeNotes: client.intakeNotes || "",
     });
-    setFeedback({ type: '', message: '' });
+    setFeedback({ type: "", message: "" });
     setModalOpen(true);
   };
 
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setFeedback({ type: '', message: '' });
+    setFeedback({ type: "", message: "" });
     const payload = {
       name: form.name.trim(),
       email: form.email.trim(),
       phone: form.phone.trim(),
       status: form.status,
       tags: form.tags
-        .split(',')
+        .split(",")
         .map((t) => t.trim())
         .filter(Boolean),
       intakeNotes: form.intakeNotes,
@@ -104,10 +104,10 @@ const Clients = () => {
     try {
       if (editingClient) {
         await axiosInstance.put(`/clients/${editingClient._id}`, payload);
-        setFeedback({ type: 'success', message: 'Client updated.' });
+        setFeedback({ type: "success", message: "Client updated." });
       } else {
-        await axiosInstance.post('/clients', payload);
-        setFeedback({ type: 'success', message: 'Client added.' });
+        await axiosInstance.post("/clients", payload);
+        setFeedback({ type: "success", message: "Client added." });
       }
       setModalOpen(false);
       fetchClients();
@@ -116,8 +116,8 @@ const Clients = () => {
       }
     } catch (err) {
       setFeedback({
-        type: 'error',
-        message: err.response?.data?.message || 'Could not save client.',
+        type: "error",
+        message: err.response?.data?.message || "Could not save client.",
       });
     } finally {
       setSaving(false);
@@ -125,13 +125,13 @@ const Clients = () => {
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Delete this client record?')) return;
+    if (!window.confirm("Delete this client record?")) return;
     try {
       await axiosInstance.delete(`/clients/${id}`);
       if (selectedClient?._id === id) setSelectedClient(null);
       fetchClients();
     } catch {
-      setFeedback({ type: 'error', message: 'Failed to delete client.' });
+      setFeedback({ type: "error", message: "Failed to delete client." });
     }
   };
 
@@ -142,7 +142,7 @@ const Clients = () => {
       setSelectedClient(data.client);
       setClientSessions(data.sessions || []);
     } catch {
-      setFeedback({ type: 'error', message: 'Failed to load client details.' });
+      setFeedback({ type: "error", message: "Failed to load client details." });
     } finally {
       setDetailLoading(false);
     }
@@ -156,14 +156,29 @@ const Clients = () => {
           <p className="text-xs text-slate-500">Client CRM</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/dashboard"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Profile
           </Link>
-          <Link to="/schedule" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/schedule"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Schedule
           </Link>
-          <Link to="/clients" className="text-sm font-medium text-slate-900 underline">
+          <Link
+            to="/clients"
+            className="text-sm font-medium text-slate-900 underline"
+          >
             Clients
+          </Link>
+          <Link
+            to="/analytics"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Analytics
           </Link>
           {therapist?.slug && (
             <Link
@@ -232,9 +247,9 @@ const Clients = () => {
         {feedback.message && !modalOpen && (
           <div
             className={`p-3 rounded-lg text-sm border ${
-              feedback.type === 'success'
-                ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                : 'bg-red-50 text-red-700 border-red-200'
+              feedback.type === "success"
+                ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                : "bg-red-50 text-red-700 border-red-200"
             }`}
           >
             {feedback.message}
@@ -255,12 +270,16 @@ const Clients = () => {
                     key={c._id}
                     onClick={() => openClientDetail(c._id)}
                     className={`p-4 flex items-center justify-between gap-4 cursor-pointer hover:bg-slate-50 ${
-                      selectedClient?._id === c._id ? 'bg-slate-50' : ''
+                      selectedClient?._id === c._id ? "bg-slate-50" : ""
                     }`}
                   >
                     <div className="min-w-0">
-                      <p className="text-sm font-semibold text-slate-900 truncate">{c.name}</p>
-                      <p className="text-xs text-slate-500 truncate">{c.email}</p>
+                      <p className="text-sm font-semibold text-slate-900 truncate">
+                        {c.name}
+                      </p>
+                      <p className="text-xs text-slate-500 truncate">
+                        {c.email}
+                      </p>
                       {c.tags?.length > 0 && (
                         <div className="flex flex-wrap gap-1 mt-1.5">
                           {c.tags.map((t) => (
@@ -299,15 +318,22 @@ const Clients = () => {
               <div className="space-y-4">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <h3 className="text-lg font-bold text-slate-900">{selectedClient.name}</h3>
-                    <p className="text-xs text-slate-500">{selectedClient.email}</p>
+                    <h3 className="text-lg font-bold text-slate-900">
+                      {selectedClient.name}
+                    </h3>
+                    <p className="text-xs text-slate-500">
+                      {selectedClient.email}
+                    </p>
                     {selectedClient.phone && (
-                      <p className="text-xs text-slate-500">{selectedClient.phone}</p>
+                      <p className="text-xs text-slate-500">
+                        {selectedClient.phone}
+                      </p>
                     )}
                   </div>
                   <span
                     className={`px-2 py-0.5 rounded-full text-xs font-medium border capitalize ${
-                      STATUS_STYLES[selectedClient.status] || STATUS_STYLES.active
+                      STATUS_STYLES[selectedClient.status] ||
+                      STATUS_STYLES.active
                     }`}
                   >
                     {selectedClient.status}
@@ -315,9 +341,11 @@ const Clients = () => {
                 </div>
 
                 <div>
-                  <p className="text-xs font-semibold text-slate-500 uppercase">Intake Notes</p>
+                  <p className="text-xs font-semibold text-slate-500 uppercase">
+                    Intake Notes
+                  </p>
                   <p className="text-sm text-slate-700 mt-1 whitespace-pre-wrap">
-                    {selectedClient.intakeNotes || 'No notes added yet.'}
+                    {selectedClient.intakeNotes || "No notes added yet."}
                   </p>
                 </div>
 
@@ -326,7 +354,9 @@ const Clients = () => {
                     Sessions ({clientSessions.length})
                   </p>
                   {clientSessions.length === 0 ? (
-                    <p className="text-xs text-slate-500 mt-1">No sessions recorded yet.</p>
+                    <p className="text-xs text-slate-500 mt-1">
+                      No sessions recorded yet.
+                    </p>
                   ) : (
                     <ul className="mt-2 space-y-2">
                       {clientSessions.map((s) => (
@@ -334,7 +364,9 @@ const Clients = () => {
                           key={s._id}
                           className="text-xs p-2 rounded-lg bg-slate-50 border border-slate-200 flex justify-between"
                         >
-                          <span className="font-medium text-slate-800">{s.date}</span>
+                          <span className="font-medium text-slate-800">
+                            {s.date}
+                          </span>
                           <span className="text-slate-600">
                             {s.startTime} – {s.endTime}
                           </span>
@@ -369,7 +401,7 @@ const Clients = () => {
         <div className="fixed inset-0 bg-black/40 flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl shadow-lg w-full max-w-md p-6">
             <h3 className="text-lg font-bold text-slate-900">
-              {editingClient ? 'Edit Client' : 'Add Client'}
+              {editingClient ? "Edit Client" : "Add Client"}
             </h3>
 
             {feedback.message && (
@@ -384,7 +416,9 @@ const Clients = () => {
                 required
                 placeholder="Full name"
                 value={form.name}
-                onChange={(e) => setForm((p) => ({ ...p, name: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, name: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
               <input
@@ -393,19 +427,25 @@ const Clients = () => {
                 disabled={Boolean(editingClient)}
                 placeholder="Email"
                 value={form.email}
-                onChange={(e) => setForm((p) => ({ ...p, email: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, email: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm disabled:bg-slate-100"
               />
               <input
                 type="tel"
                 placeholder="Phone (optional)"
                 value={form.phone}
-                onChange={(e) => setForm((p) => ({ ...p, phone: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, phone: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
               <select
                 value={form.status}
-                onChange={(e) => setForm((p) => ({ ...p, status: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, status: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               >
                 <option value="lead">Lead</option>
@@ -417,14 +457,18 @@ const Clients = () => {
                 type="text"
                 placeholder="Tags (comma-separated, e.g. anxiety, evening)"
                 value={form.tags}
-                onChange={(e) => setForm((p) => ({ ...p, tags: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, tags: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
               <textarea
                 rows={3}
                 placeholder="Intake notes..."
                 value={form.intakeNotes}
-                onChange={(e) => setForm((p) => ({ ...p, intakeNotes: e.target.value }))}
+                onChange={(e) =>
+                  setForm((p) => ({ ...p, intakeNotes: e.target.value }))
+                }
                 className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
               />
               <div className="flex justify-end gap-2 pt-2">
@@ -440,7 +484,7 @@ const Clients = () => {
                   disabled={saving}
                   className="rounded-lg bg-slate-900 text-white px-4 py-2 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
                 >
-                  {saving ? 'Saving...' : 'Save'}
+                  {saving ? "Saving..." : "Save"}
                 </button>
               </div>
             </form>
