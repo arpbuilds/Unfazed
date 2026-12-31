@@ -5,10 +5,11 @@ import Register from "../pages/auth/Register";
 import Dashboard from "../pages/therapist/Dashboard";
 import BookingPage from "../pages/client/BookingPage";
 import Schedule from "../pages/therapist/Schedule";
-import Clients from '../pages/therapist/Clients';
-import Notes from '../pages/therapist/Notes';
-import Payments from '../pages/therapist/Payments';
-import Analytics from '../pages/therapist/Analytics';
+import Clients from "../pages/therapist/Clients";
+import Notes from "../pages/therapist/Notes";
+import Payments from "../pages/therapist/Payments";
+import Analytics from "../pages/therapist/Analytics";
+import ClientPortal from "../pages/client/ClientPortal";
 
 const ProtectedRoute = ({ children }) => {
   const { therapist, loading } = useAuth();
@@ -78,6 +79,7 @@ const AppRoutes = () => {
       />
       {/* Public branded therapist link: e.g. /dr-ananya-sharma */}
       <Route path="/:slug" element={<BookingPage />} />
+      <Route path="/:slug/portal" element={<ClientPortal />} />
     </Routes>
   );
 };
