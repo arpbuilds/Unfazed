@@ -18,6 +18,7 @@ app.use("/api/auth", require("./routes/authRoutes"));
 app.use("/api/therapists", require("./routes/therapistRoutes"));
 app.use("/api/scheduling", require("./routes/schedulingRoutes"));
 app.use("/api/clients", require("./routes/clientRoutes"));
+app.use('/api/notes', require('./routes/noteRoutes'));
 
 // Centralized error handler
 app.use(errorHandler);
