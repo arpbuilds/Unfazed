@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
+import ChatWindow from "../../components/chat/ChatWindow";
 
 const formatINR = (amount) =>
   new Intl.NumberFormat("en-IN", {
@@ -28,7 +29,7 @@ const ClientPortal = () => {
     } catch (err) {
       setPortal(null);
       setError(
-        err.response?.data?.message || "Could not load your client portal."
+        err.response?.data?.message || "Could not load your client portal.",
       );
     } finally {
       setLoading(false);
@@ -52,13 +53,18 @@ const ClientPortal = () => {
 
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-bold text-slate-900">Access Your Portal</h2>
+          <h2 className="text-xl font-bold text-slate-900">
+            Access Your Portal
+          </h2>
           <p className="text-sm text-slate-500 mt-1">
             Enter the email you booked with to view your sessions, invoices, and
             shared notes.
           </p>
 
-          <form onSubmit={handleLookup} className="mt-4 flex flex-col sm:flex-row gap-3">
+          <form
+            onSubmit={handleLookup}
+            className="mt-4 flex flex-col sm:flex-row gap-3"
+          >
             <input
               type="email"
               required
@@ -99,7 +105,9 @@ const ClientPortal = () => {
 
             {/* Shared Notes */}
             <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 space-y-4">
-              <h3 className="text-base font-bold text-slate-900">Shared Notes</h3>
+              <h3 className="text-base font-bold text-slate-900">
+                Shared Notes
+              </h3>
               {portal.sharedNotes.length === 0 ? (
                 <p className="text-sm text-slate-500">
                   No shared notes from your therapist yet.
@@ -128,6 +136,12 @@ const ClientPortal = () => {
                 </div>
               )}
             </section>
+            <ChatWindow
+              roomId={`${slug}:${portal.client.email}`}
+              senderRole="client"
+              senderName={portal.client.name}
+              title={`Chat with ${portal.therapist.name}`}
+            />
 
             {/* Sessions & Payments */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
