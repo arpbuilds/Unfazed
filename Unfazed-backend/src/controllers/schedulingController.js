@@ -1,6 +1,7 @@
 const Availability = require('../models/Availability');
 const Session = require('../models/Session');
 const Therapist = require('../models/Therapist');
+const Client = require('../models/Client');
 
 // Helpers: convert "HH:mm" <-> minutes since midnight
 const toMinutes = (timeStr) => {
@@ -155,6 +156,21 @@ const bookSession = async (req, res, next) => {
       endTime,
       notes: notes || '',
     });
+
+    // Automatically add or update the client in the therapist's CRM
+    await Client.findOneAndUpdate(
+      { therapist: therapist._id, email: clientEmail.toLowerCase().trim() },
+      {
+        $setOnInsert: {
+          name: clientName.trim(),
+          phone: clientPhone || '',
+          source: 'booking_page',
+          status: 'active',
+        },
+        ...(notes ? { $set: { intakeNotes: notes } } : {}),
+      },
+      { upsert: true, new: true }
+    );
 
     res.status(201).json({ success: true, session });
   } catch (error) {

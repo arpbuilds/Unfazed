@@ -1,9 +1,17 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import axiosInstance from '../../api/axiosInstance';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import axiosInstance from "../../api/axiosInstance";
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+const DAY_NAMES = [
+  "Sunday",
+  "Monday",
+  "Tuesday",
+  "Wednesday",
+  "Thursday",
+  "Friday",
+  "Saturday",
+];
 
 const Schedule = () => {
   const { therapist, logout } = useAuth();
@@ -11,19 +19,22 @@ const Schedule = () => {
   const [sessions, setSessions] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [status, setStatus] = useState({ type: '', message: '' });
+  const [status, setStatus] = useState({ type: "", message: "" });
 
   useEffect(() => {
     const loadData = async () => {
       try {
         const [availRes, sessRes] = await Promise.all([
-          axiosInstance.get('/scheduling/availability'),
-          axiosInstance.get('/scheduling/sessions'),
+          axiosInstance.get("/scheduling/availability"),
+          axiosInstance.get("/scheduling/sessions"),
         ]);
         setAvailability(availRes.data.availability);
         setSessions(sessRes.data.sessions || []);
       } catch {
-        setStatus({ type: 'error', message: 'Failed to load scheduling data.' });
+        setStatus({
+          type: "error",
+          message: "Failed to load scheduling data.",
+        });
       } finally {
         setLoading(false);
       }
@@ -40,7 +51,10 @@ const Schedule = () => {
         return {
           ...day,
           enabled,
-          slots: enabled && day.slots.length === 0 ? [{ start: '10:00', end: '17:00' }] : day.slots,
+          slots:
+            enabled && day.slots.length === 0
+              ? [{ start: "10:00", end: "17:00" }]
+              : day.slots,
         };
       }),
     }));
@@ -51,7 +65,7 @@ const Schedule = () => {
       ...prev,
       weeklySchedule: prev.weeklySchedule.map((day) => {
         if (day.dayOfWeek !== dayOfWeek) return day;
-        const current = day.slots[0] || { start: '10:00', end: '17:00' };
+        const current = day.slots[0] || { start: "10:00", end: "17:00" };
         return {
           ...day,
           slots: [{ ...current, [field]: value }],
@@ -63,19 +77,22 @@ const Schedule = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setStatus({ type: '', message: '' });
+    setStatus({ type: "", message: "" });
     try {
-      const { data } = await axiosInstance.put('/scheduling/availability', {
+      const { data } = await axiosInstance.put("/scheduling/availability", {
         slotDurationMinutes: Number(availability.slotDurationMinutes),
         bufferMinutes: Number(availability.bufferMinutes),
         weeklySchedule: availability.weeklySchedule,
       });
       setAvailability(data.availability);
-      setStatus({ type: 'success', message: 'Availability saved successfully.' });
+      setStatus({
+        type: "success",
+        message: "Availability saved successfully.",
+      });
     } catch (err) {
       setStatus({
-        type: 'error',
-        message: err.response?.data?.message || 'Failed to save availability.',
+        type: "error",
+        message: err.response?.data?.message || "Failed to save availability.",
       });
     } finally {
       setSaving(false);
@@ -98,11 +115,23 @@ const Schedule = () => {
           <p className="text-xs text-slate-500">Schedule & Availability</p>
         </div>
         <div className="flex items-center gap-4">
-          <Link to="/dashboard" className="text-sm font-medium text-slate-600 hover:text-slate-900">
+          <Link
+            to="/dashboard"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
             Profile
           </Link>
-          <Link to="/schedule" className="text-sm font-medium text-slate-900 underline">
+          <Link
+            to="/schedule"
+            className="text-sm font-medium text-slate-900 underline"
+          >
             Schedule
+          </Link>
+          <Link
+            to="/clients"
+            className="text-sm font-medium text-slate-600 hover:text-slate-900"
+          >
+            Clients
           </Link>
           {therapist?.slug && (
             <Link
@@ -124,7 +153,9 @@ const Schedule = () => {
       <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
         {/* Weekly Availability */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-slate-900">Weekly Availability</h2>
+          <h2 className="text-xl font-semibold text-slate-900">
+            Weekly Availability
+          </h2>
           <p className="text-sm text-slate-500 mt-1">
             Control which days and hours clients can book on your public link.
           </p>
@@ -132,9 +163,9 @@ const Schedule = () => {
           {status.message && (
             <div
               className={`mt-4 p-3 rounded-lg text-sm border ${
-                status.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-red-50 text-red-700 border-red-200'
+                status.type === "success"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-red-50 text-red-700 border-red-200"
               }`}
             >
               {status.message}
@@ -184,7 +215,10 @@ const Schedule = () => {
 
               <div className="space-y-3">
                 {availability.weeklySchedule.map((day) => {
-                  const window = day.slots[0] || { start: '10:00', end: '17:00' };
+                  const window = day.slots[0] || {
+                    start: "10:00",
+                    end: "17:00",
+                  };
                   return (
                     <div
                       key={day.dayOfWeek}
@@ -207,19 +241,29 @@ const Schedule = () => {
                           <input
                             type="time"
                             value={window.start}
-                            onChange={(e) => updateWindow(day.dayOfWeek, 'start', e.target.value)}
+                            onChange={(e) =>
+                              updateWindow(
+                                day.dayOfWeek,
+                                "start",
+                                e.target.value,
+                              )
+                            }
                             className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                           />
                           <span className="text-slate-400">to</span>
                           <input
                             type="time"
                             value={window.end}
-                            onChange={(e) => updateWindow(day.dayOfWeek, 'end', e.target.value)}
+                            onChange={(e) =>
+                              updateWindow(day.dayOfWeek, "end", e.target.value)
+                            }
                             className="rounded-lg border border-slate-300 px-2.5 py-1.5"
                           />
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400">Unavailable</span>
+                        <span className="text-xs text-slate-400">
+                          Unavailable
+                        </span>
                       )}
                     </div>
                   );
@@ -231,7 +275,7 @@ const Schedule = () => {
                 disabled={saving}
                 className="rounded-lg bg-slate-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
               >
-                {saving ? 'Saving...' : 'Save Availability'}
+                {saving ? "Saving..." : "Save Availability"}
               </button>
             </form>
           )}
@@ -239,9 +283,13 @@ const Schedule = () => {
 
         {/* Booked Sessions */}
         <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-slate-900">Upcoming Sessions</h2>
+          <h2 className="text-xl font-semibold text-slate-900">
+            Upcoming Sessions
+          </h2>
           {sessions.length === 0 ? (
-            <p className="text-sm text-slate-500 mt-3">No sessions booked yet.</p>
+            <p className="text-sm text-slate-500 mt-3">
+              No sessions booked yet.
+            </p>
           ) : (
             <div className="mt-4 divide-y divide-slate-200">
               {sessions.map((s) => (
@@ -250,7 +298,9 @@ const Schedule = () => {
                   className="py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
                 >
                   <div>
-                    <p className="text-sm font-medium text-slate-900">{s.clientName}</p>
+                    <p className="text-sm font-medium text-slate-900">
+                      {s.clientName}
+                    </p>
                     <p className="text-xs text-slate-500">{s.clientEmail}</p>
                   </div>
                   <div className="text-sm text-slate-700 font-medium">
