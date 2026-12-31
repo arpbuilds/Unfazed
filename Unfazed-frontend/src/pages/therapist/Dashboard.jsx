@@ -1,30 +1,30 @@
-import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext';
-import axiosInstance from '../../api/axiosInstance';
+import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
+import { useAuth } from "../../context/AuthContext";
+import axiosInstance from "../../api/axiosInstance";
 
 const Dashboard = () => {
   const { therapist, setTherapist, logout } = useAuth();
   const [form, setForm] = useState({
-    name: '',
-    slug: '',
-    headline: '',
-    bio: '',
-    specializations: '',
-    languages: '',
+    name: "",
+    slug: "",
+    headline: "",
+    bio: "",
+    specializations: "",
+    languages: "",
   });
-  const [status, setStatus] = useState({ type: '', message: '' });
+  const [status, setStatus] = useState({ type: "", message: "" });
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
     if (therapist) {
       setForm({
-        name: therapist.name || '',
-        slug: therapist.slug || '',
-        headline: therapist.headline || '',
-        bio: therapist.bio || '',
-        specializations: (therapist.specializations || []).join(', '),
-        languages: (therapist.languages || []).join(', '),
+        name: therapist.name || "",
+        slug: therapist.slug || "",
+        headline: therapist.headline || "",
+        bio: therapist.bio || "",
+        specializations: (therapist.specializations || []).join(", "),
+        languages: (therapist.languages || []).join(", "),
       });
     }
   }, [therapist]);
@@ -36,7 +36,7 @@ const Dashboard = () => {
   const handleSave = async (e) => {
     e.preventDefault();
     setSaving(true);
-    setStatus({ type: '', message: '' });
+    setStatus({ type: "", message: "" });
     try {
       const payload = {
         name: form.name,
@@ -44,21 +44,21 @@ const Dashboard = () => {
         headline: form.headline,
         bio: form.bio,
         specializations: form.specializations
-          .split(',')
+          .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
         languages: form.languages
-          .split(',')
+          .split(",")
           .map((s) => s.trim())
           .filter(Boolean),
       };
-      const { data } = await axiosInstance.put('/therapists/profile', payload);
+      const { data } = await axiosInstance.put("/therapists/profile", payload);
       setTherapist(data.therapist);
-      setStatus({ type: 'success', message: 'Profile updated successfully.' });
+      setStatus({ type: "success", message: "Profile updated successfully." });
     } catch (err) {
       setStatus({
-        type: 'error',
-        message: err.response?.data?.message || 'Failed to update profile.',
+        type: "error",
+        message: err.response?.data?.message || "Failed to update profile.",
       });
     } finally {
       setSaving(false);
@@ -79,6 +79,12 @@ const Dashboard = () => {
               className="text-sm font-medium text-slate-700 hover:text-slate-900 underline"
             >
               View Public Page (/{therapist.slug})
+              <Link
+                to="/schedule"
+                className="text-sm font-medium text-slate-700 hover:text-slate-900 underline"
+              >
+                Schedule
+              </Link>
             </Link>
           )}
           <button
@@ -92,7 +98,9 @@ const Dashboard = () => {
 
       <main className="max-w-2xl mx-auto px-4 py-8">
         <div className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-          <h2 className="text-xl font-semibold text-slate-900">Your Branded Profile</h2>
+          <h2 className="text-xl font-semibold text-slate-900">
+            Your Branded Profile
+          </h2>
           <p className="text-sm text-slate-500 mt-1">
             This information appears on your public link shared with clients.
           </p>
@@ -100,9 +108,9 @@ const Dashboard = () => {
           {status.message && (
             <div
               className={`mt-4 p-3 rounded-lg text-sm border ${
-                status.type === 'success'
-                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                  : 'bg-red-50 text-red-700 border-red-200'
+                status.type === "success"
+                  ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                  : "bg-red-50 text-red-700 border-red-200"
               }`}
             >
               {status.message}
@@ -112,7 +120,9 @@ const Dashboard = () => {
           <form onSubmit={handleSave} className="mt-6 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700">Name</label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Name
+                </label>
                 <input
                   name="name"
                   type="text"
@@ -123,7 +133,9 @@ const Dashboard = () => {
                 />
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700">Branded Link Slug</label>
+                <label className="block text-sm font-medium text-slate-700">
+                  Branded Link Slug
+                </label>
                 <input
                   name="slug"
                   type="text"
@@ -136,7 +148,9 @@ const Dashboard = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Headline</label>
+              <label className="block text-sm font-medium text-slate-700">
+                Headline
+              </label>
               <input
                 name="headline"
                 type="text"
@@ -147,7 +161,9 @@ const Dashboard = () => {
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">Bio</label>
+              <label className="block text-sm font-medium text-slate-700">
+                Bio
+              </label>
               <textarea
                 name="bio"
                 rows={4}
@@ -190,7 +206,7 @@ const Dashboard = () => {
               disabled={saving}
               className="rounded-lg bg-slate-900 text-white px-5 py-2.5 text-sm font-medium hover:bg-slate-800 disabled:opacity-60 cursor-pointer"
             >
-              {saving ? 'Saving...' : 'Save Changes'}
+              {saving ? "Saving..." : "Save Changes"}
             </button>
           </form>
         </div>

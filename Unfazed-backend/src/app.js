@@ -16,6 +16,7 @@ app.get('/api/health', (req, res) => {
 // Routes will be mounted here (Module 1+)
 app.use('/api/auth', require('./routes/authRoutes'));
 app.use('/api/therapists', require('./routes/therapistRoutes'));
+app.use('/api/scheduling', require('./routes/schedulingRoutes'));
 
 // Centralized error handler
 app.use(errorHandler);
