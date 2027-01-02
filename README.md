@@ -125,6 +125,7 @@ npm install
 cp .env.example .env
 
 VITE_API_BASE_URL=http://localhost:5000/api
+VITE_RAZORPAY_KEY_ID=your_razorpay_test_key
 
 Start the dev server:
 npm run dev
@@ -147,4 +148,3 @@ This build covers core end-to-end workflows for a course/portfolio deployment. B
 - **Client Portal & Socket.io auth:** Portal lookup currently uses `slug + email` without OTP/magic-link tokens, and chat rooms do not verify socket auth tokens or persist messages to MongoDB (history lives in memory).
 - **Notifications:** WhatsApp/SMS/Email delivery in `notificationService.js` is intentionally stubbed to structured logs.
 - **Extended M2–M4 scope:** Session packages (`3/6/12` bundles), one-off availability overrides/blocked dates, and structured intake + digital consent timestamps are not yet implemented.
-- **Security hygiene:** Rotate `MONGO_URI` credentials and `JWT_SECRET` when moving to a public deployment.
