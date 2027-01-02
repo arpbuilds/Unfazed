@@ -55,10 +55,10 @@ const streamInvoicePDF = (res, { payment, therapist, client }) => {
 
   doc.moveDown(1.5);
 
-  // Line item
+  // Line item (18% GST inclusive breakdown)
   const baseAmount = payment.amount || 0;
-  const gstAmount = Math.round(baseAmount * 0.18 * 100) / 100; // 18% GST breakdown
-  const subtotal = Math.round((baseAmount - gstAmount) * 100) / 100;
+  const subtotal = Math.round((baseAmount / 1.18) * 100) / 100;
+  const gstAmount = Math.round((baseAmount - subtotal) * 100) / 100;
 
   doc
     .font("Helvetica-Bold")

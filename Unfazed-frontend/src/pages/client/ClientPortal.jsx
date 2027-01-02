@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useParams, Link } from "react-router-dom";
+import DOMPurify from "dompurify";
 import axiosInstance from "../../api/axiosInstance";
 import ChatWindow from "../../components/chat/ChatWindow";
 
@@ -159,7 +160,9 @@ const ClientPortal = () => {
                       </div>
                       <div
                         className="text-sm text-[#1E2421]/85 leading-relaxed [&_h3]:font-semibold [&_h3]:text-[#1E3A34] [&_h3]:mt-3 [&_ul]:list-disc [&_ul]:pl-5"
-                        dangerouslySetInnerHTML={{ __html: n.content }}
+                        dangerouslySetInnerHTML={{
+                          __html: DOMPurify.sanitize(n.content || ""),
+                        }}
                       />
                     </article>
                   ))}

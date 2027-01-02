@@ -2,14 +2,23 @@ import { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 import axiosInstance from "../../api/axiosInstance";
 
+const getTodayDate = () => {
+  const now = new Date();
+  const y = now.getFullYear();
+  const m = String(now.getMonth() + 1).padStart(2, "0");
+  const d = String(now.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+};
+
 const BookingPage = () => {
   const { slug } = useParams();
+  const today = getTodayDate();
   const [therapist, setTherapist] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   // Scheduling & booking state
-  const [selectedDate, setSelectedDate] = useState("2027-01-04");
+  const [selectedDate, setSelectedDate] = useState(today);
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
   const [selectedSlot, setSelectedSlot] = useState(null);
@@ -242,6 +251,7 @@ const BookingPage = () => {
             </label>
             <input
               type="date"
+              min={today}
               value={selectedDate}
               onChange={(e) => setSelectedDate(e.target.value)}
               className="rounded-xl border border-[#E5E7E2] bg-white px-3.5 py-2.5 text-sm text-[#1E2421] focus:border-[#3F6A5A] focus:ring-2 focus:ring-[#3F6A5A]/15 outline-none"

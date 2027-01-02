@@ -11,6 +11,7 @@ const {
   simulateRazorpayPayment,
 } = require("../controllers/paymentController");
 const { protect } = require("../middleware/authMiddleware");
+const { requireFeature } = require("../middleware/entitlementMiddleware");
 
 const router = express.Router();
 
@@ -24,7 +25,9 @@ router.get("/summary", getPaymentSummary);
 router.route("/").get(getPayments).post(createPayment);
 router.route("/:id").put(updatePayment).delete(deletePayment);
 router.post("/:id/create-order", createRazorpayOrder);
-router.get("/:id/invoice", downloadInvoicePDF);
-router.post("/:id/simulate-pay", simulateRazorpayPayment);
+router.get("/:id/invoice", requireFeature("pdfInvoices"), downloadInvoicePDF);
+if (process.env.NODE_ENV !== "production") {
+  router.post("/:id/simulate-pay", simulateRazorpayPayment);
+}
 
 module.exports = router;

@@ -37,7 +37,7 @@ const paymentSchema = new mongoose.Schema(
     },
     method: {
       type: String,
-      enum: ["upi", "card", "bank_transfer", "cash", "razorpay"],
+      enum: ["upi", "card", "netbanking", "bank_transfer", "cash", "razorpay"],
       default: "upi",
     },
     description: {

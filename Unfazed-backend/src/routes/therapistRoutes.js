@@ -8,9 +8,8 @@ const { getTierConfigForTherapist } = require("../services/entitlementService");
 
 const router = express.Router();
 
-// Keep /profile above /:slug so "profile" isn't treated as a slug
+// Keep static routes above /:slug so they aren't treated as a slug
 router.put("/profile", protect, updateProfile);
-router.get("/:slug", getProfileBySlug);
 router.get("/entitlements", protect, async (req, res, next) => {
   try {
     const data = await getTierConfigForTherapist(req.therapist._id);
@@ -19,5 +18,6 @@ router.get("/entitlements", protect, async (req, res, next) => {
     next(err);
   }
 });
+router.get("/:slug", getProfileBySlug);
 
 module.exports = router;

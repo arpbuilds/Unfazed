@@ -131,6 +131,21 @@ const updateNote = async (req, res, next) => {
         .json({ success: false, message: "Note not found" });
     }
 
+    if (["SOAP", "DAP"].includes(noteType)) {
+      const access = await canAccess(
+        req.therapist._id,
+        "structuredNoteTemplates",
+      );
+      if (!access.allowed) {
+        return res.status(403).json({
+          success: false,
+          upgradeRequired: true,
+          featureKey: "structuredNoteTemplates",
+          message: access.reason,
+        });
+      }
+    }
+
     if (title !== undefined) note.title = title.trim();
     if (noteType !== undefined) note.noteType = noteType;
     if (content !== undefined) note.content = content;

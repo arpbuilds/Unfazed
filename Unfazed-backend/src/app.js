@@ -5,8 +5,21 @@ const errorHandler = require("./middleware/errorHandler");
 const app = express();
 
 // Core middleware
-app.use(cors());
-app.use(express.json());
+app.use(
+  cors({
+    origin: process.env.CLIENT_URL || "http://localhost:5173",
+    credentials: true,
+  }),
+);
+app.use(
+  express.json({
+    verify: (req, res, buf) => {
+      if (req.originalUrl.split("?")[0] === "/api/payments/webhook") {
+        req.rawBody = buf;
+      }
+    },
+  }),
+);
 
 // Health check
 app.get("/api/health", (req, res) => {
