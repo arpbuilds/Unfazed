@@ -1,9 +1,6 @@
 const Therapist = require("../models/Therapist");
 const { slugify } = require("../utils/generateSlug");
 
-// @desc    Get public therapist profile by slug
-// @route   GET /api/therapists/:slug
-// @access  Public
 const getProfileBySlug = async (req, res, next) => {
   try {
     const slug = req.params.slug.toLowerCase();
@@ -23,9 +20,6 @@ const getProfileBySlug = async (req, res, next) => {
   }
 };
 
-// @desc    Update authenticated therapist profile
-// @route   PUT /api/therapists/profile
-// @access  Private
 const updateProfile = async (req, res, next) => {
   try {
     const {
@@ -53,7 +47,6 @@ const updateProfile = async (req, res, next) => {
     if (Array.isArray(languages)) therapist.languages = languages;
     if (profileImage !== undefined) therapist.profileImage = profileImage;
 
-    // Allow custom slug update with uniqueness validation
     if (slug !== undefined) {
       const normalizedSlug = slugify(slug);
       if (!normalizedSlug) {

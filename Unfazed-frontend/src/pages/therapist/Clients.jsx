@@ -24,14 +24,12 @@ const Clients = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
-  // Add / Edit modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [editingClient, setEditingClient] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState({ type: "", message: "" });
 
-  // Client detail & session history drawer state
   const [selectedClient, setSelectedClient] = useState(null);
   const [clientSessions, setClientSessions] = useState([]);
   const [detailLoading, setDetailLoading] = useState(false);
@@ -166,7 +164,6 @@ const Clients = () => {
           </button>
         </div>
 
-        {/* Search & Filter */}
         <div className="flex flex-col sm:flex-row gap-3">
           <form onSubmit={handleSearchSubmit} className="flex flex-1 gap-2">
             <input
@@ -210,7 +207,6 @@ const Clients = () => {
         )}
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          {/* Client List */}
           <div className="lg:col-span-2 rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] overflow-hidden">
             {loading ? (
               <div className="p-10 text-center text-[#5C6660]">
@@ -283,7 +279,6 @@ const Clients = () => {
             )}
           </div>
 
-          {/* Client Detail & Session History */}
           <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 h-fit">
             {detailLoading ? (
               <div className="py-8 text-center text-[#5C6660]">
@@ -381,7 +376,6 @@ const Clients = () => {
         </div>
       </div>
 
-      {/* Add / Edit Modal */}
       {modalOpen && (
         <div className="fixed inset-0 bg-[#1E2421]/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl border border-[#E5E7E2] shadow-xl w-full max-w-md p-6">

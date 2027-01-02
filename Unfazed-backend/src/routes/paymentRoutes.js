@@ -15,10 +15,8 @@ const { requireFeature } = require("../middleware/entitlementMiddleware");
 
 const router = express.Router();
 
-// Public Razorpay webhook (verified via HMAC signature)
 router.post("/webhook", handleRazorpayWebhook);
 
-// All routes below are private to the authenticated therapist
 router.use(protect);
 
 router.get("/summary", getPaymentSummary);

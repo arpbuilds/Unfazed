@@ -50,7 +50,6 @@ const clientSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Each client email is unique per therapist
 clientSchema.index({ therapist: 1, email: 1 }, { unique: true });
 
 module.exports = mongoose.model("Client", clientSchema);

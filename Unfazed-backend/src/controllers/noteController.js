@@ -2,9 +2,6 @@ const SessionNote = require("../models/SessionNote");
 const Client = require("../models/Client");
 const { canAccess } = require("../services/entitlementService");
 
-// @desc    List notes for the authenticated therapist (filter by clientId, noteType, search)
-// @route   GET /api/notes?clientId=&noteType=&search=
-// @access  Private
 const getNotes = async (req, res, next) => {
   try {
     const { clientId, noteType, search } = req.query;
@@ -28,9 +25,6 @@ const getNotes = async (req, res, next) => {
   }
 };
 
-// @desc    Get a single note by ID
-// @route   GET /api/notes/:id
-// @access  Private
 const getNoteById = async (req, res, next) => {
   try {
     const note = await SessionNote.findOne({
@@ -52,9 +46,6 @@ const getNoteById = async (req, res, next) => {
   }
 };
 
-// @desc    Create a new session note
-// @route   POST /api/notes
-// @access  Private
 const createNote = async (req, res, next) => {
   try {
     const { clientId, sessionId, title, noteType, content, tags, visibility } =
@@ -113,9 +104,6 @@ const createNote = async (req, res, next) => {
   }
 };
 
-// @desc    Update a session note
-// @route   PUT /api/notes/:id
-// @access  Private
 const updateNote = async (req, res, next) => {
   try {
     const { title, noteType, content, tags, isLocked, visibility } = req.body;
@@ -167,9 +155,6 @@ const updateNote = async (req, res, next) => {
   }
 };
 
-// @desc    Delete a session note
-// @route   DELETE /api/notes/:id
-// @access  Private
 const deleteNote = async (req, res, next) => {
   try {
     const note = await SessionNote.findOneAndDelete({

@@ -92,7 +92,6 @@ const Dashboard = () => {
   return (
     <Layout>
       <div className="max-w-3xl mx-auto space-y-6">
-        {/* Page Header */}
         <div>
           <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
             Your Branded Profile
@@ -103,7 +102,6 @@ const Dashboard = () => {
           </p>
         </div>
 
-        {/* Shareable Public Link Card */}
         {publicUrl && (
           <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
             <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider mb-2">
@@ -176,7 +174,6 @@ const Dashboard = () => {
           </section>
         )}
 
-        {/* Profile Form Card */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 sm:p-8">
           {status.message && (
             <div

@@ -62,7 +62,6 @@ const Messages = () => {
   return (
     <Layout>
       <div className="space-y-6">
-        {/* Page Header */}
         <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
           <div>
             <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
@@ -85,9 +84,7 @@ const Messages = () => {
           </div>
         )}
 
-        {/* Split Messaging Workspace */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch min-h-[560px]">
-          {/* Left Panel: Searchable Client List */}
           <aside
             className={`lg:col-span-4 rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] flex flex-col overflow-hidden ${
               mobileShowChat ? "hidden lg:flex" : "flex"
@@ -208,7 +205,6 @@ const Messages = () => {
             </div>
           </aside>
 
-          {/* Right Panel: Active ChatWindow or Empty State */}
           <section
             className={`lg:col-span-8 flex flex-col ${
               mobileShowChat ? "flex" : "hidden lg:flex"

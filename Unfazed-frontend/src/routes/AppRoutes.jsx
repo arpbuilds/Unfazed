@@ -87,7 +87,6 @@ const AppRoutes = () => {
           </ProtectedRoute>
         }
       />
-      {/* Public branded therapist link: e.g. /dr-ananya-sharma */}
       <Route path="/:slug" element={<BookingPage />} />
       <Route path="/:slug/portal" element={<ClientPortal />} />
     </Routes>

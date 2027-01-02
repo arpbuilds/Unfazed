@@ -3,9 +3,6 @@ const Session = require("../models/Session");
 const SessionNote = require("../models/SessionNote");
 const Payment = require("../models/Payment");
 
-// @desc    Get practice analytics overview using MongoDB aggregation pipelines
-// @route   GET /api/analytics/overview
-// @access  Private
 const getOverview = async (req, res, next) => {
   try {
     const therapistId = req.therapist._id;

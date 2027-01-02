@@ -11,7 +11,6 @@ const { requireFeature } = require("../middleware/entitlementMiddleware");
 
 const router = express.Router();
 
-// All CRM routes are private to the authenticated therapist
 router.use(protect);
 
 router

@@ -11,7 +11,6 @@ const streamInvoicePDF = (res, { payment, therapist, client }) => {
 
   doc.pipe(res);
 
-  // Header
   doc.fontSize(20).font("Helvetica-Bold").text("Unfazed", { align: "left" });
   doc
     .fontSize(10)
@@ -38,7 +37,6 @@ const streamInvoicePDF = (res, { payment, therapist, client }) => {
 
   doc.moveDown();
 
-  // From / To
   doc.font("Helvetica-Bold").text("Billed By:");
   doc
     .font("Helvetica")
@@ -55,7 +53,6 @@ const streamInvoicePDF = (res, { payment, therapist, client }) => {
 
   doc.moveDown(1.5);
 
-  // Line item (18% GST inclusive breakdown)
   const baseAmount = payment.amount || 0;
   const subtotal = Math.round((baseAmount / 1.18) * 100) / 100;
   const gstAmount = Math.round((baseAmount - subtotal) * 100) / 100;

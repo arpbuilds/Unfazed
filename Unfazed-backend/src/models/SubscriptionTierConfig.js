@@ -12,11 +12,11 @@ const subscriptionTierConfigSchema = new mongoose.Schema(
     displayName: { type: String, required: true },
     monthlyPriceINR: { type: Number, required: true, default: 0 },
     caps: {
-      maxActiveClients: { type: Number, required: true, default: 5 }, // -1 for unlimited
+      maxActiveClients: { type: Number, required: true, default: 5 },
     },
     features: {
-      structuredNoteTemplates: { type: Boolean, default: false }, // SOAP / DAP
-      advancedAnalytics: { type: Boolean, default: false }, // revenue trends, method breakdown
+      structuredNoteTemplates: { type: Boolean, default: false },
+      advancedAnalytics: { type: Boolean, default: false },
       liveChat: { type: Boolean, default: false },
       pdfInvoices: { type: Boolean, default: false },
     },

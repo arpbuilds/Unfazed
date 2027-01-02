@@ -28,10 +28,8 @@ const Layout = ({ children }) => {
 
   return (
     <div className="min-h-screen bg-[#F7F7F4] text-[#1E2421] flex flex-col">
-      {/* Sticky Top Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-[#E5E7E2]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Brand Wordmark */}
           <Link
             to="/dashboard"
             className="flex items-center gap-2.5 shrink-0 group"
@@ -44,7 +42,6 @@ const Layout = ({ children }) => {
             </span>
           </Link>
 
-          {/* Desktop Navigation */}
           <nav
             aria-label="Primary"
             className="hidden lg:flex items-center gap-1 overflow-x-auto"
@@ -63,7 +60,6 @@ const Layout = ({ children }) => {
             })}
           </nav>
 
-          {/* Right Actions (Desktop) */}
           <div className="hidden lg:flex items-center gap-2 shrink-0">
             {therapist?.slug && (
               <a
@@ -98,7 +94,6 @@ const Layout = ({ children }) => {
             </button>
           </div>
 
-          {/* Mobile Menu Button */}
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
@@ -142,7 +137,6 @@ const Layout = ({ children }) => {
         </div>
       </header>
 
-      {/* Mobile Collapsible Drawer */}
       {mobileOpen && (
         <div className="lg:hidden fixed inset-0 z-40 flex">
           <div
@@ -261,7 +255,6 @@ const Layout = ({ children }) => {
         </div>
       )}
 
-      {/* Main Page Content */}
       <main className="flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-8">
         {children}
       </main>

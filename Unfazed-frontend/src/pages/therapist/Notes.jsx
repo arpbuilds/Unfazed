@@ -33,12 +33,10 @@ const Notes = () => {
   const [clients, setClients] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [search, setSearch] = useState("");
   const [clientFilter, setClientFilter] = useState("");
   const [typeFilter, setTypeFilter] = useState("all");
 
-  // Editor state
   const [activeNoteId, setActiveNoteId] = useState(null); // null = creating new note
   const [title, setTitle] = useState("");
   const [clientId, setClientId] = useState("");
@@ -229,7 +227,6 @@ const Notes = () => {
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
-          {/* Sidebar: Note list & filters */}
           <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-4 sm:p-5 space-y-4">
             <h2 className="font-serif text-lg font-semibold text-[#1E2421]">
               Your Notes
@@ -339,7 +336,6 @@ const Notes = () => {
             )}
           </section>
 
-          {/* Main Editor */}
           <section className="lg:col-span-2 rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 sm:p-7">
             <form onSubmit={handleSave} className="space-y-5">
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -458,7 +454,6 @@ const Notes = () => {
                 </button>
               </div>
 
-              {/* TipTap Toolbar + Editor */}
               <div className="rounded-xl border border-[#E5E7E2] overflow-hidden focus-within:border-[#3F6A5A] focus-within:ring-2 focus-within:ring-[#3F6A5A]/15 transition-colors">
                 {editor && (
                   <div className="bg-[#F7F7F4] border-b border-[#E5E7E2] px-3 py-2 flex flex-wrap gap-1.5">

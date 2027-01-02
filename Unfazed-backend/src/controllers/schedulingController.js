@@ -17,9 +17,6 @@ const toTimeStr = (mins) => {
   return `${h}:${m}`;
 };
 
-// @desc    Get authenticated therapist's availability
-// @route   GET /api/scheduling/availability
-// @access  Private
 const getMyAvailability = async (req, res, next) => {
   try {
     let availability = await Availability.findOne({
@@ -36,9 +33,6 @@ const getMyAvailability = async (req, res, next) => {
   }
 };
 
-// @desc    Update authenticated therapist's availability
-// @route   PUT /api/scheduling/availability
-// @access  Private
 const updateMyAvailability = async (req, res, next) => {
   try {
     const { timezone, slotDurationMinutes, bufferMinutes, weeklySchedule } =
@@ -61,21 +55,16 @@ const updateMyAvailability = async (req, res, next) => {
   }
 };
 
-// @desc    Get available slots for a therapist on a given date
-// @route   GET /api/scheduling/:slug/slots?date=YYYY-MM-DD
-// @access  Public
 const getAvailableSlots = async (req, res, next) => {
   try {
     const { slug } = req.params;
     const { date } = req.query;
 
     if (!date || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
-      return res
-        .status(400)
-        .json({
-          success: false,
-          message: "Valid date query (YYYY-MM-DD) is required",
-        });
+      return res.status(400).json({
+        success: false,
+        message: "Valid date query (YYYY-MM-DD) is required",
+      });
     }
 
     const therapist = await Therapist.findOne({ slug: slug.toLowerCase() });
@@ -105,7 +94,6 @@ const getAvailableSlots = async (req, res, next) => {
       });
     }
 
-    // Fetch already booked slots for that date
     const bookedSessions = await Session.find({
       therapist: therapist._id,
       date,
@@ -142,9 +130,6 @@ const getAvailableSlots = async (req, res, next) => {
   }
 };
 
-// @desc    Book a session slot publicly
-// @route   POST /api/scheduling/:slug/book
-// @access  Public
 const bookSession = async (req, res, next) => {
   try {
     const { slug } = req.params;
@@ -184,7 +169,6 @@ const bookSession = async (req, res, next) => {
       notes: notes || "",
     });
 
-    // Automatically add or update the client in the therapist's CRM
     await Client.findOneAndUpdate(
       { therapist: therapist._id, email: clientEmail.toLowerCase().trim() },
       {
@@ -211,9 +195,6 @@ const bookSession = async (req, res, next) => {
   }
 };
 
-// @desc    List authenticated therapist's sessions
-// @route   GET /api/scheduling/sessions
-// @access  Private
 const getMySessions = async (req, res, next) => {
   try {
     const sessions = await Session.find({ therapist: req.therapist._id }).sort({

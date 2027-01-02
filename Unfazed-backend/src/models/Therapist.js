@@ -17,8 +17,7 @@ const therapistSchema = new mongoose.Schema(
     password_hash: {
       type: String,
       required: true,
-      select: false, // never returned in queries unless explicitly selected
-    },
+      select: false, 
     slug: {
       type: String,
       required: true,

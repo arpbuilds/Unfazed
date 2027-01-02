@@ -39,7 +39,6 @@ const Payments = () => {
   const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
 
-  // Modal state
   const [modalOpen, setModalOpen] = useState(false);
   const [checkoutPayment, setCheckoutPayment] = useState(null);
   const [form, setForm] = useState(EMPTY_FORM);
@@ -179,7 +178,6 @@ const Payments = () => {
           </button>
         </div>
 
-        {/* Summary KPI Cards */}
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
             <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
@@ -226,7 +224,6 @@ const Payments = () => {
           </div>
         )}
 
-        {/* Filter & Table */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] overflow-hidden">
           <div className="px-5 py-4 border-b border-[#E5E7E2] flex items-center justify-between gap-4">
             <h2 className="font-serif text-lg font-semibold text-[#1E2421]">
@@ -348,7 +345,6 @@ const Payments = () => {
         </section>
       </div>
 
-      {/* New Invoice Modal */}
       {modalOpen && (
         <div className="fixed inset-0 bg-[#1E2421]/45 backdrop-blur-[2px] flex items-center justify-center p-4 z-50">
           <div className="bg-white rounded-2xl border border-[#E5E7E2] shadow-xl w-full max-w-md p-6">
@@ -489,7 +485,6 @@ const Payments = () => {
         </div>
       )}
 
-      {/* Simulated Razorpay Checkout Modal */}
       <CheckoutModal
         payment={checkoutPayment}
         onClose={() => setCheckoutPayment(null)}

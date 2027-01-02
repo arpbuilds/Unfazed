@@ -19,7 +19,6 @@ const CheckoutModal = ({ payment, onClose, onSuccess }) => {
     setProcessing(true);
     setError("");
     try {
-      // Brief pause to mimic gateway confirmation
       await new Promise((r) => setTimeout(r, 900));
       const { data } = await axiosInstance.post(
         `/payments/${payment._id}/simulate-pay`,
@@ -38,7 +37,6 @@ const CheckoutModal = ({ payment, onClose, onSuccess }) => {
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1E2421]/45 backdrop-blur-[2px] p-4">
       <div className="w-full max-w-sm rounded-2xl bg-white shadow-xl border border-[#E5E7E2] overflow-hidden">
-        {/* Header */}
         <div className="bg-[#1E3A34] text-white px-6 py-5 flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] font-medium text-[#EBF1EE]/80 uppercase tracking-wider">
@@ -70,7 +68,6 @@ const CheckoutModal = ({ payment, onClose, onSuccess }) => {
           </button>
         </div>
 
-        {/* Body */}
         <div className="p-6 space-y-5">
           <div className="p-3.5 rounded-xl bg-[#F7F7F4] border border-[#E5E7E2]">
             <p className="text-sm font-medium text-[#1E2421]">

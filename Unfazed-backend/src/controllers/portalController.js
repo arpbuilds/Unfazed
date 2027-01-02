@@ -4,9 +4,6 @@ const Session = require("../models/Session");
 const SessionNote = require("../models/SessionNote");
 const Payment = require("../models/Payment");
 
-// @desc    Get client portal data (sessions, payments, and SHARED notes ONLY)
-// @route   POST /api/portal/:slug/lookup
-// @access  Public (scoped strictly by therapist slug + client email)
 const getClientPortal = async (req, res, next) => {
   try {
     const { slug } = req.params;

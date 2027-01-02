@@ -1,5 +1,4 @@
 const initChatSocket = (io) => {
-  // In-memory history per room (swap with a Message model later for persistence)
   const roomMessages = new Map();
 
   io.on("connection", (socket) => {

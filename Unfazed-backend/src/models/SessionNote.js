@@ -30,7 +30,7 @@ const sessionNoteSchema = new mongoose.Schema(
       default: "progress",
     },
     content: {
-      type: String, // HTML from TipTap rich-text editor
+      type: String, r
       default: "",
     },
     tags: {
@@ -44,7 +44,7 @@ const sessionNoteSchema = new mongoose.Schema(
     visibility: {
       type: String,
       enum: ["private", "shared"],
-      default: "private", // Always private by default for safety
+      default: "private", 
     },
   },
   { timestamps: true },

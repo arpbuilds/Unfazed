@@ -5,9 +5,6 @@ const crypto = require("crypto");
 const razorpay = require("../config/razorpay");
 const { streamInvoicePDF } = require("../services/invoiceService");
 
-// @desc    List payments for the authenticated therapist
-// @route   GET /api/payments?status=&clientId=
-// @access  Private
 const getPayments = async (req, res, next) => {
   try {
     const { status, clientId } = req.query;
@@ -27,9 +24,6 @@ const getPayments = async (req, res, next) => {
   }
 };
 
-// @desc    Get payment summary totals for the authenticated therapist
-// @route   GET /api/payments/summary
-// @access  Private
 const getPaymentSummary = async (req, res, next) => {
   try {
     const payments = await Payment.find({
@@ -64,9 +58,6 @@ const getPaymentSummary = async (req, res, next) => {
   }
 };
 
-// @desc    Create a payment / invoice record
-// @route   POST /api/payments
-// @access  Private
 const createPayment = async (req, res, next) => {
   try {
     const {
@@ -131,9 +122,6 @@ const createPayment = async (req, res, next) => {
   }
 };
 
-// @desc    Update a payment status or details
-// @route   PUT /api/payments/:id
-// @access  Private
 const updatePayment = async (req, res, next) => {
   try {
     const { amount, status, method, description, transactionRef } = req.body;
@@ -185,9 +173,6 @@ const updatePayment = async (req, res, next) => {
   }
 };
 
-// @desc    Delete a payment record
-// @route   DELETE /api/payments/:id
-// @access  Private
 const deletePayment = async (req, res, next) => {
   try {
     const payment = await Payment.findOneAndDelete({
@@ -206,9 +191,7 @@ const deletePayment = async (req, res, next) => {
     next(error);
   }
 };
-// @desc    Create a Razorpay test-mode order for an existing payment invoice
-// @route   POST /api/payments/:id/create-order
-// @access  Private
+
 const createRazorpayOrder = async (req, res, next) => {
   try {
     if (!razorpay) {
@@ -247,9 +230,6 @@ const createRazorpayOrder = async (req, res, next) => {
   }
 };
 
-// @desc    Razorpay webhook handler (verifies HMAC signature, marks invoice paid)
-// @route   POST /api/payments/webhook
-// @access  Public (verified via x-razorpay-signature)
 const handleRazorpayWebhook = async (req, res, next) => {
   try {
     const secret = process.env.RAZORPAY_WEBHOOK_SECRET;
@@ -317,9 +297,6 @@ const handleRazorpayWebhook = async (req, res, next) => {
   }
 };
 
-// @desc    Download GST-style PDF invoice for a payment
-// @route   GET /api/payments/:id/invoice
-// @access  Private
 const downloadInvoicePDF = async (req, res, next) => {
   try {
     const payment = await Payment.findOne({
@@ -342,9 +319,7 @@ const downloadInvoicePDF = async (req, res, next) => {
     next(error);
   }
 };
-// @desc    Simulate a Razorpay test-mode payment capture (stub gateway)
-// @route   POST /api/payments/:id/simulate-pay
-// @access  Private
+
 const simulateRazorpayPayment = async (req, res, next) => {
   try {
     const payment = await Payment.findOne({

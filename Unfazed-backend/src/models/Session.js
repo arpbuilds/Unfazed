@@ -25,16 +25,16 @@ const sessionSchema = new mongoose.Schema(
       default: "",
     },
     date: {
-      type: String, // "YYYY-MM-DD"
+      type: String,
       required: true,
       index: true,
     },
     startTime: {
-      type: String, // "10:00"
+      type: String,
       required: true,
     },
     endTime: {
-      type: String, // "10:50"
+      type: String,
       required: true,
     },
     status: {
@@ -50,7 +50,6 @@ const sessionSchema = new mongoose.Schema(
   { timestamps: true },
 );
 
-// Prevent double-booking the exact same therapist + date + startTime
 sessionSchema.index(
   { therapist: 1, date: 1, startTime: 1 },
   { unique: true, partialFilterExpression: { status: "scheduled" } },

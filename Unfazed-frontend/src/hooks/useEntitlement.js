@@ -16,7 +16,6 @@ const useEntitlement = () => {
           setConfig(data.config || null);
         }
       } catch {
-        // Fallback to restricted defaults if request fails
         if (mounted) setConfig(null);
       } finally {
         if (mounted) setLoading(false);

@@ -1,8 +1,3 @@
-/**
- * Event-driven Notification Service.
- * Stubs WhatsApp/SMS/Email delivery via structured logs so the architecture
- * stays isolated from external providers (swap in Nodemailer / Twilio / Meta API later).
- */
 const queue = [];
 
 const emitNotification = (event, payload) => {

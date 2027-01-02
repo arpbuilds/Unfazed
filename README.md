@@ -1,10 +1,17 @@
 # Unfazed
 
+[![Live Demo](https://img.shields.io/badge/Live_Demo-unfazed--arp.vercel.app-1E3A34?style=flat-square&logo=vercel&logoColor=white)](https://unfazed-arp.vercel.app)
+[![Backend API](https://img.shields.io/badge/API-unfazed--s7mo.onrender.com-3F6A5A?style=flat-square&logo=render&logoColor=white)](https://unfazed-s7mo.onrender.com/api/health)
+
 Practice management and client portal SaaS for independent therapists in India. Therapists get a single workspace for scheduling, client records, clinical notes, billing, real-time chat, and practice analytics, paired with a branded public booking link (`/:slug`) and client portal (`/:slug/portal`).
 
 Built on the MERN stack (`Unfazed-backend/` + `Unfazed-frontend/`) with Socket.io for live messaging, PDFKit for GST-inclusive invoices, and a centralized entitlement layer for subscription tier gating.
 
----
+> **Live Links**
+>
+> - **Web App (Vercel):** https://unfazed-arp.vercel.app
+> - **API Health (Render):** https://unfazed-s7mo.onrender.com/api/health
+> - _Note: The backend runs on Render's free tier, so the first request after inactivity can take ~50 seconds to wake up._
 
 ## Tech Stack
 

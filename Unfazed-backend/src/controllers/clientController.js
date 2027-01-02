@@ -1,9 +1,6 @@
 const Client = require("../models/Client");
 const Session = require("../models/Session");
 
-// @desc    List all clients for the authenticated therapist (with optional search/status filter)
-// @route   GET /api/clients?search=&status=
-// @access  Private
 const getClients = async (req, res, next) => {
   try {
     const { search, status } = req.query;
@@ -25,9 +22,6 @@ const getClients = async (req, res, next) => {
   }
 };
 
-// @desc    Get a single client by ID (with their session history)
-// @route   GET /api/clients/:id
-// @access  Private
 const getClientById = async (req, res, next) => {
   try {
     const client = await Client.findOne({
@@ -52,9 +46,6 @@ const getClientById = async (req, res, next) => {
   }
 };
 
-// @desc    Create a client manually
-// @route   POST /api/clients
-// @access  Private
 const createClient = async (req, res, next) => {
   try {
     const { name, email, phone, status, tags, intakeNotes, emergencyContact } =
@@ -71,12 +62,10 @@ const createClient = async (req, res, next) => {
       email: email.toLowerCase(),
     });
     if (existing) {
-      return res
-        .status(409)
-        .json({
-          success: false,
-          message: "Client with this email already exists",
-        });
+      return res.status(409).json({
+        success: false,
+        message: "Client with this email already exists",
+      });
     }
 
     const client = await Client.create({
@@ -97,9 +86,6 @@ const createClient = async (req, res, next) => {
   }
 };
 
-// @desc    Update a client record
-// @route   PUT /api/clients/:id
-// @access  Private
 const updateClient = async (req, res, next) => {
   try {
     const { name, phone, status, tags, intakeNotes, emergencyContact } =
@@ -132,9 +118,6 @@ const updateClient = async (req, res, next) => {
   }
 };
 
-// @desc    Delete a client record
-// @route   DELETE /api/clients/:id
-// @access  Private
 const deleteClient = async (req, res, next) => {
   try {
     const client = await Client.findOneAndDelete({

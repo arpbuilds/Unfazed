@@ -2,10 +2,6 @@ const Therapist = require("../models/Therapist");
 const SubscriptionTierConfig = require("../models/SubscriptionTierConfig");
 const Client = require("../models/Client");
 
-/**
- * Single source of truth for tier-based feature gating.
- * Never check therapist.subscriptionTier strings directly in routes or controllers.
- */
 const canAccess = async (therapistId, featureKey) => {
   const therapist =
     await Therapist.findById(therapistId).select("subscriptionTier");
@@ -24,7 +20,6 @@ const canAccess = async (therapistId, featureKey) => {
     };
   }
 
-  // Cap-based check: active client limit
   if (featureKey === "add_active_client") {
     const max = config.caps.maxActiveClients;
     if (max === -1) return { allowed: true, tier, limit: -1 };
@@ -46,7 +41,6 @@ const canAccess = async (therapistId, featureKey) => {
     return { allowed: true, tier, limit: max, current: activeCount };
   }
 
-  // Boolean feature-flag checks
   if (Object.prototype.hasOwnProperty.call(config.features, featureKey)) {
     const allowed = Boolean(config.features[featureKey]);
     return {

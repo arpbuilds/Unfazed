@@ -17,7 +17,6 @@ const BookingPage = () => {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Scheduling & booking state
   const [selectedDate, setSelectedDate] = useState(today);
   const [slots, setSlots] = useState([]);
   const [slotsLoading, setSlotsLoading] = useState(false);
@@ -31,7 +30,6 @@ const BookingPage = () => {
   const [bookingStatus, setBookingStatus] = useState({ type: "", message: "" });
   const [bookingSubmitting, setBookingSubmitting] = useState(false);
 
-  // Fetch therapist profile
   useEffect(() => {
     const fetchProfile = async () => {
       try {
@@ -47,7 +45,6 @@ const BookingPage = () => {
     fetchProfile();
   }, [slug]);
 
-  // Fetch available slots whenever date changes
   useEffect(() => {
     if (!slug || !selectedDate) return;
     const fetchSlots = async () => {
@@ -134,7 +131,6 @@ const BookingPage = () => {
 
   return (
     <div className="min-h-screen bg-[#F7F7F4] text-[#1E2421]">
-      {/* Minimal Client Header */}
       <header className="bg-white/90 backdrop-blur border-b border-[#E5E7E2]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2">
@@ -167,7 +163,6 @@ const BookingPage = () => {
       </header>
 
       <main className="max-w-3xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-        {/* Hero */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-7 sm:p-9">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="flex flex-col sm:flex-row sm:items-center gap-5">
@@ -192,7 +187,6 @@ const BookingPage = () => {
             </div>
           </div>
 
-          {/* Returning client callout */}
           <div className="mt-6 pt-5 border-t border-[#E5E7E2] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <p className="text-xs text-[#5C6660]">
               Returning client? Access your shared notes, sessions, and private
@@ -207,7 +201,6 @@ const BookingPage = () => {
           </div>
         </section>
 
-        {/* About */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-7 sm:p-8">
           <h2 className="font-serif text-xl font-semibold text-[#1E2421]">
             About
@@ -217,7 +210,6 @@ const BookingPage = () => {
           </p>
         </section>
 
-        {/* Specializations */}
         {therapist.specializations?.length > 0 && (
           <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-7 sm:p-8">
             <h2 className="font-serif text-xl font-semibold text-[#1E2421]">
@@ -236,7 +228,6 @@ const BookingPage = () => {
           </section>
         )}
 
-        {/* Live Booking */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-7 sm:p-8">
           <h2 className="font-serif text-xl font-semibold text-[#1E2421]">
             Book a Session

@@ -2,15 +2,15 @@ const mongoose = require("mongoose");
 
 const timeWindowSchema = new mongoose.Schema(
   {
-    start: { type: String, required: true }, // "09:00" (24h HH:mm)
-    end: { type: String, required: true }, // "17:00"
+    start: { type: String, required: true },
+    end: { type: String, required: true },
   },
   { _id: false },
 );
 
 const dayScheduleSchema = new mongoose.Schema(
   {
-    dayOfWeek: { type: Number, required: true, min: 0, max: 6 }, // 0 = Sun ... 6 = Sat
+    dayOfWeek: { type: Number, required: true, min: 0, max: 6 },
     enabled: { type: Boolean, default: false },
     slots: { type: [timeWindowSchema], default: [] },
   },

@@ -50,7 +50,6 @@ const ClientPortal = () => {
 
   return (
     <div className="min-h-screen bg-[#F7F7F4] text-[#1E2421]">
-      {/* Minimal Client Header */}
       <header className="bg-white/90 backdrop-blur border-b border-[#E5E7E2]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5">
@@ -76,7 +75,6 @@ const ClientPortal = () => {
       </header>
 
       <main className="max-w-4xl mx-auto px-4 sm:px-6 py-10 space-y-6">
-        {/* Lookup Card */}
         <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-7 sm:p-8">
           <h1 className="font-serif text-3xl font-semibold text-[#1E2421]">
             Access Your Portal
@@ -116,7 +114,6 @@ const ClientPortal = () => {
 
         {portal && (
           <div className="space-y-6">
-            {/* Welcome Card */}
             <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
@@ -134,7 +131,6 @@ const ClientPortal = () => {
               </span>
             </div>
 
-            {/* Shared Notes */}
             <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 sm:p-7 space-y-4">
               <h3 className="font-serif text-xl font-semibold text-[#1E2421]">
                 Shared Notes
@@ -170,7 +166,6 @@ const ClientPortal = () => {
               )}
             </section>
 
-            {/* Live Chat */}
             <ChatWindow
               key={`${slug}:${portal.client.email}`}
               roomId={`${slug}:${portal.client.email}`}
@@ -180,7 +175,6 @@ const ClientPortal = () => {
               subtitle="Direct message with your therapist"
             />
 
-            {/* Sessions & Payments */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <section className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6">
                 <h3 className="font-serif text-lg font-semibold text-[#1E2421] mb-3">

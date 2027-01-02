@@ -107,7 +107,6 @@ const Analytics = () => {
           </div>
         ) : (
           <>
-            {/* Top KPI Cards */}
             <section className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-5">
                 <p className="text-[11px] font-semibold text-[#5C6660] uppercase tracking-wider">
@@ -158,7 +157,6 @@ const Analytics = () => {
               </div>
             </section>
 
-            {/* Breakdown Panels */}
             <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold text-[#1E2421]">
@@ -245,7 +243,6 @@ const Analytics = () => {
               </div>
             </section>
 
-            {/* Bottom Row: Revenue by Method + Upcoming Sessions */}
             <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <div className="rounded-2xl border border-[#E5E7E2] bg-white shadow-[0_1px_2px_rgba(30,36,33,0.04)] p-6 space-y-4">
                 <h2 className="font-serif text-lg font-semibold text-[#1E2421]">
